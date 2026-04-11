@@ -1,0 +1,411 @@
+# Product Roadmap - Personal Goal Tracker
+
+This roadmap outlines the implementation strategy as vertical slices (complete features from UI to data persistence) rather than technical layers.
+
+## Overview
+
+The roadmap is organized in 4 phases, each delivering complete, usable functionality:
+
+1. **Phase 1: Core MVP** - Essential features for basic goal/habit tracking
+2. **Phase 2: Review Integration** - Claude AI integration and data export
+3. **Phase 3: Polish & Advanced** - UX refinements and advanced features
+4. **Phase 4: Optimization** - Performance, accessibility, mobile
+
+---
+
+## Phase 1: Core MVP ✨
+
+**Goal**: Deliver a working goal and habit tracker with localStorage persistence.
+
+**Duration**: 2-3 weeks
+
+**Acceptance Criteria**:
+- Users can create, edit, delete goals with milestones
+- Users can define habits and metrics for the current quarter
+- Dashboard shows active goals, habits, and metrics
+- Weekly data entry form captures habit completion and metric ratings
+- PDF generation creates printable weekly trackers
+- Data persists in localStorage and survives page refresh
+
+### Features
+
+#### 1.1 Data Model & Persistence
+- [ ] Implement data model for Goals, Milestones, Habits, Metrics, Daily Entries
+- [ ] Create `storage.js` with localStorage wrapper
+- [ ] Implement CRUD operations for all data types
+- [ ] Add data validation functions
+- [ ] Test data persistence across page reloads
+
+#### 1.2 Goal Management
+- [ ] Goal creation form (title, description, status)
+- [ ] Goal list view with status indicators
+- [ ] Edit goal details
+- [ ] Archive/delete goals
+- [ ] Milestone creation and tracking
+- [ ] Goal status workflow (active → embedding → archived)
+
+#### 1.3 Habit & Metric Configuration
+- [ ] Habit creation form
+- [ ] Metric creation form
+- [ ] List active habits and metrics for current quarter
+- [ ] Edit habit/metric details
+- [ ] Archive habits/metrics
+- [ ] Simple validation (required fields, etc.)
+
+#### 1.4 Dashboard
+- [ ] Display current active goals with progress indicators
+- [ ] Show current habits (list of titles)
+- [ ] Show current metrics (list of titles)
+- [ ] Quick action buttons:
+  - "Generate Weekly PDF"
+  - "Enter Week's Data"
+- [ ] Visual indicator for missing data (if previous week incomplete)
+- [ ] Simple color coding for progress (optional in Phase 1)
+
+#### 1.5 Weekly Data Entry Form
+- [ ] Select week (dropdown of recent weeks)
+- [ ] 7-day grid layout matching PDF
+- [ ] Checkboxes for habit completion
+- [ ] Number inputs for metrics (0-10)
+- [ ] Text field for daily context notes
+- [ ] "Save Week" button
+- [ ] Validation: warn if days missing entries
+- [ ] Show previously entered weeks for editing
+
+#### 1.6 Weekly PDF Generation
+- [ ] Basic PDF template with week dates
+- [ ] 7-day grid structure
+- [ ] Columns for each habit (checkbox style)
+- [ ] Columns for each metric (0-10 scale)
+- [ ] Daily context note lines
+- [ ] High contrast, e-ink optimized design
+- [ ] Downloadable as PDF file
+- [ ] Pre-fill current active habits/metrics
+
+#### 1.7 Navigation & UI
+- [ ] Working SPA navigation between all pages
+- [ ] Consistent header/nav bar
+- [ ] Page loading indicators (optional)
+- [ ] Basic responsive layout (desktop-first)
+- [ ] Form validation messages
+- [ ] Success/error notifications
+
+### Technical Details
+- No external dependencies except HTML/CSS/JS
+- jsPDF library added via CDN for PDF generation
+- All data in localStorage under keys: `goals`, `habits`, `metrics`, `daily_entries`, `app_config`
+- Simple hash-based routing
+- Vanilla JavaScript (ES6+)
+
+### Testing
+- Manual testing in browser
+- Verify data persists across refresh
+- Test all CRUD operations
+- Test PDF generation and download
+- Test form validation
+- Check responsive layout
+
+---
+
+## Phase 2: Review Integration 🤖
+
+**Goal**: Add Claude AI integration for review generation and data export.
+
+**Duration**: 2-3 weeks
+
+**Dependencies**: Phase 1 complete
+
+**Acceptance Criteria**:
+- Users can export monthly/quarterly data as JSON
+- Users can import Claude review summaries
+- App calculates statistics (habit completion rates, metric trends)
+- Users can view past reviews
+- Data validation warns about missing entries
+
+### Features
+
+#### 2.1 JSON Export (Monthly)
+- [ ] Generate monthly export for dates specified
+- [ ] Include current goals, habits, metrics
+- [ ] Include last 30 days of daily entries
+- [ ] Calculate habit completion statistics:
+  - Daily average
+  - Weekly average
+  - Monthly average
+  - Per-habit breakdown
+- [ ] Calculate metric trends:
+  - Per-metric average, min, max
+  - Trend direction (up/down/stable)
+- [ ] Include previous review summary if exists
+- [ ] Format as downloadable JSON file
+
+#### 2.2 JSON Export (Quarterly)
+- [ ] Generate quarterly export for date range
+- [ ] Include all goals (active, embedding, paused, archived for quarter)
+- [ ] Include all milestones
+- [ ] Include current habits/metrics (including one-offs)
+- [ ] Include last 90 days of daily entries
+- [ ] Calculate full completion/trend statistics
+- [ ] Include previous quarter's review summary
+- [ ] Include all monthly summaries from quarter
+- [ ] Quarter-over-quarter comparison stats (if previous quarter exists)
+
+#### 2.3 Review Summary Import
+- [ ] Text area to paste Claude's review
+- [ ] Optional "User Update Notes" field
+- [ ] Save review with timestamp and type (monthly/quarterly)
+- [ ] Store in localStorage
+- [ ] Display previous reviews in chronological order
+- [ ] Mark review as read/unread (optional)
+
+#### 2.4 Statistics & Analytics
+- [ ] Implement habit completion rate calculation
+- [ ] Implement metric trend detection
+- [ ] Goal milestone progress tracking
+- [ ] Visual display of stats in dashboard
+- [ ] Separate "Analytics" page with detailed stats
+
+#### 2.5 Data Validation & Warnings
+- [ ] Warning if previous week has no data entries
+- [ ] Warning if milestones have no target dates
+- [ ] Validation before export (alert if incomplete data)
+- [ ] Missing data summary report
+- [ ] Suggestions to complete data before review
+
+### Technical Details
+- No new dependencies
+- Add stats calculation functions to `utils.js`
+- Extend storage.js with export/import functions
+- Create new "analytics.html" page for stats display
+- Use JSON.stringify/parse for export/import
+
+### Testing
+- Export monthly data and verify completeness
+- Export quarterly data and verify all sections
+- Test statistics calculation accuracy
+- Import sample review data
+- Test validation warnings
+- Verify data integrity after import
+
+---
+
+## Phase 3: Polish & Advanced Features ✨
+
+**Goal**: Enhance user experience and add advanced features.
+
+**Duration**: 2-3 weeks
+
+**Dependencies**: Phase 2 complete
+
+**Acceptance Criteria**:
+- One-off habits/metrics can be created and tracked
+- Trends are visualized (sparklines or trend arrows)
+- Users can backup/restore all data
+- Missing data warnings are clear and helpful
+- Mobile layout is functional
+
+### Features
+
+#### 3.1 One-Off Tracking
+- [ ] Add `is_one_off` flag to habits/metrics in UI
+- [ ] Filter active vs one-off trackers
+- [ ] Archive one-off trackers when done
+- [ ] Include one-offs in PDF generation
+- [ ] Track one-offs in data entry
+- [ ] Clear one-off from stats if archived
+
+#### 3.2 Trend Visualization
+- [ ] Implement simple sparklines (up/down/stable trends)
+- [ ] Show metric trend arrows in dashboard (↑ ↓ →)
+- [ ] Color code habits by completion rate:
+  - Green ≥80%
+  - Yellow 50-79%
+  - Red <50%
+- [ ] Display goal progress visualizations
+- [ ] Trend indicators in analytics page
+
+#### 3.3 Data Backup & Restore
+- [ ] Export all data as JSON backup (one button)
+- [ ] Import data from JSON backup
+- [ ] Merge vs Replace options for import
+- [ ] Display current localStorage usage
+- [ ] Confirm before clearing all data
+- [ ] Success message after restore
+
+#### 3.4 UX Refinements
+- [ ] Smooth page transitions
+- [ ] Loading states for long operations
+- [ ] Better error messages
+- [ ] Undo for accidental deletions (optional)
+- [ ] Keyboard shortcuts (optional)
+- [ ] Dark mode toggle (optional)
+
+#### 3.5 Mobile Responsiveness
+- [ ] Optimize layout for tablets and phones
+- [ ] Touch-friendly form inputs
+- [ ] Responsive navigation menu
+- [ ] Mobile-friendly PDF generation
+- [ ] Test on various screen sizes
+
+### Technical Details
+- Extend data model with `is_one_off` field
+- Create trend calculation functions
+- Implement sparkline library or simple canvas visualization
+- Add backup/restore functions to storage.js
+- Improve CSS for responsive design
+- Consider localStorage size warnings
+
+### Testing
+- Create one-off habit and verify tracking
+- Test trend calculation accuracy
+- Export backup and test restore
+- Test on mobile devices
+- Verify no data loss during operations
+
+---
+
+## Phase 4: Optimization 🚀
+
+**Goal**: Performance, accessibility, and polish for production use.
+
+**Duration**: 1-2 weeks
+
+**Dependencies**: Phase 3 complete
+
+**Acceptance Criteria**:
+- App loads in < 2 seconds
+- All pages are WCAG AA accessible
+- Works on all modern browsers
+- Mobile experience is smooth
+- No console errors or warnings
+
+### Features
+
+#### 4.1 Performance Optimization
+- [ ] Minimize CSS/JS file sizes
+- [ ] Cache pages and assets
+- [ ] Lazy load page templates
+- [ ] Optimize localStorage access
+- [ ] Remove unused code and dependencies
+- [ ] Performance profiling and monitoring
+
+#### 4.2 Accessibility (a11y)
+- [ ] WCAG AA compliance audit
+- [ ] Proper heading hierarchy
+- [ ] Form labels and ARIA attributes
+- [ ] Keyboard navigation support
+- [ ] Screen reader testing
+- [ ] Color contrast verification
+- [ ] Focus indicators visible
+
+#### 4.3 Browser Compatibility
+- [ ] Test on Chrome, Firefox, Safari, Edge
+- [ ] Verify localStorage works reliably
+- [ ] Test on Windows and macOS
+- [ ] Verify PDF generation across browsers
+- [ ] Check mobile browser support
+
+#### 4.4 Code Quality
+- [ ] Remove dead code
+- [ ] Refactor complex functions
+- [ ] Add JSDoc comments to modules
+- [ ] Consistent code style
+- [ ] Final review and cleanup
+
+#### 4.5 Documentation
+- [ ] Update README with final features
+- [ ] Create user guide (optional)
+- [ ] Document data export format
+- [ ] FAQ section (optional)
+- [ ] Troubleshooting guide
+
+### Technical Details
+- Minify CSS and JavaScript
+- Implement service workers for offline support (optional)
+- Add analytics/error tracking (optional)
+- Create build script for optimization
+- Add automated testing (optional)
+
+### Testing
+- Performance profiling with DevTools
+- Manual a11y testing and automated tools
+- Cross-browser testing
+- User acceptance testing
+- Load testing with large datasets
+
+---
+
+## Future Considerations (Post-v1)
+
+These are intentionally NOT in scope for v1. Consider for v2+:
+
+- ☁️ Cloud sync for multi-device access
+- 📱 Native mobile app
+- 🤖 AI-powered pattern detection
+- 📅 Calendar integration
+- 🔥 Habit streaks with gamification
+- 👥 Collaboration/accountability features
+- 📊 Advanced data visualization
+- 📤 Export to CSV/Excel/Notion
+- 🔔 Push notifications
+- ⌚ Smartwatch integration
+
+---
+
+## Timeline Estimate
+
+- **Phase 1**: 2-3 weeks (core functionality)
+- **Phase 2**: 2-3 weeks (review integration)
+- **Phase 3**: 2-3 weeks (polish and advanced)
+- **Phase 4**: 1-2 weeks (optimization)
+
+**Total**: 7-11 weeks for complete feature set
+
+---
+
+## Success Metrics
+
+Track these metrics throughout development:
+
+- ✅ All acceptance criteria met for each phase
+- ✅ Zero breaking bugs (data loss, navigation failures)
+- ✅ Time budgets maintained (daily < 5min, weekly 15min, reviews on schedule)
+- ✅ All features tested manually and work as designed
+- ✅ Code is clean and maintainable
+- ✅ Documentation is complete and accurate
+- ✅ User feedback is positive after v1 launch
+
+---
+
+## Decision Log
+
+### Phase 1 Design Decisions
+- [ ] PDF template dimensions (A4? Letter? Kindle Scribe size?)
+- [ ] Habit/metric data validation rules
+- [ ] Default values for metrics (0-10 scale)
+- [ ] Milestone date format and validation
+
+### Phase 2 Design Decisions
+- [ ] Stats calculation methods (simple average vs weighted?)
+- [ ] Trend detection algorithm (threshold-based or statistical?)
+- [ ] Export format versioning (for future compatibility)
+
+### Phase 3 Design Decisions
+- [ ] Sparkline implementation (canvas, SVG, or emoji?)
+- [ ] Color scheme for status indicators
+- [ ] Merge vs Replace import strategy
+
+### Phase 4 Design Decisions
+- [ ] Service worker strategy (if offline needed)
+- [ ] Accessibility testing tools
+- [ ] Performance baseline targets
+
+---
+
+## Notes
+
+- This roadmap is flexible and may be adjusted based on user feedback
+- Phase 1 is the minimum viable product; defer Phase 2+ if time is limited
+- Each phase should result in a working, deployable version
+- Regular user testing between phases is recommended
+- Consider feedback from actual usage before proceeding to next phase

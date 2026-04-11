@@ -1,0 +1,73 @@
+<div data-page="data-entry" class="container py-lg mt-lg">
+  <h1>Weekly Data Entry</h1>
+  <p class="text-muted">Transcribe your weekly data from the PDF tracker</p>
+
+  <div class="card mb-lg">
+    <div class="card-header">
+      <h3 class="card-title">Select Week</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-label">Which week are you entering data for?</label>
+        <select class="form-select" id="week-selector" name="week">
+          <option value="">-- Select a week --</option>
+          <option value="current">Current week (Mon - Sun)</option>
+          <option value="previous">Previous week</option>
+          <option value="custom">Custom date range</option>
+        </select>
+      </div>
+      <div id="custom-date-range" style="display: none;">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-input" id="custom-start-date" name="start_date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-input" id="custom-end-date" name="end_date">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Entry Form -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title" id="week-title">Week of [dates]</h3>
+    </div>
+    <form id="data-entry-form">
+      <div class="card-body">
+        <!-- 7-day grid -->
+        <div id="data-entry-grid">
+          <p class="text-muted">Select a week above to start entering data</p>
+        </div>
+
+        <!-- Context notes section -->
+        <div class="form-group mt-lg">
+          <h4>Weekly Notes</h4>
+          <p class="text-muted">Any observations about this week?</p>
+          <textarea class="form-textarea" name="week_notes" placeholder="e.g., 'Missed Monday exercise due to illness'"></textarea>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="button" class="button button-secondary" onclick="Router.navigate('dashboard')">Cancel</button>
+        <button type="submit" class="button button-success" id="save-week-btn">💾 Save Week's Data</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Previously Entered Weeks -->
+  <div class="card mt-lg">
+    <div class="card-header">
+      <h3 class="card-title">Previously Entered Weeks</h3>
+    </div>
+    <div class="card-body" id="previous-entries-list">
+      <p class="text-muted">No previous entries yet</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info mt-lg">
+    <span>💡 <strong>Tip:</strong> You can edit previously entered weeks by selecting them from the list below.</span>
+  </div>
+</div>

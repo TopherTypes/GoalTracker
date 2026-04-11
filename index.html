@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal Goal Tracker - A browser-based goal tracking system with localStorage persistence">
+  <title>Personal Goal Tracker</title>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="src/css/styles.css">
+  <link rel="stylesheet" href="src/css/layout.css">
+  <link rel="stylesheet" href="src/css/components.css">
+
+  <style>
+    /* App-specific styles */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: white;
+      border-bottom: 1px solid var(--color-gray-200);
+      padding: var(--spacing-md) var(--spacing-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: var(--font-size-2xl);
+      color: var(--color-primary);
+    }
+
+    main {
+      flex: 1;
+      padding: 0;
+    }
+
+    nav {
+      margin: 0;
+      border: none;
+      padding: var(--spacing-md) var(--spacing-lg);
+      background-color: white;
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+
+    nav ul {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    nav a {
+      border-bottom: 2px solid transparent;
+    }
+
+    nav a.active {
+      border-bottom-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    #notification-container {
+      position: fixed;
+      top: var(--spacing-lg);
+      right: var(--spacing-lg);
+      z-index: 100;
+      max-width: 400px;
+    }
+
+    .alert {
+      margin-bottom: var(--spacing-md);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Loading state */
+    .page-loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+      color: var(--color-gray-500);
+    }
+
+    /* Responsive header */
+    @media (max-width: 768px) {
+      header {
+        padding: var(--spacing-md);
+      }
+
+      header h1 {
+        font-size: var(--font-size-xl);
+      }
+
+      nav {
+        padding: var(--spacing-sm) var(--spacing-md);
+      }
+
+      nav ul {
+        gap: var(--spacing-md);
+        overflow-x: auto;
+      }
+
+      #notification-container {
+        max-width: calc(100vw - var(--spacing-lg) * 2);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1>🎯 Personal Goal Tracker</h1>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="#dashboard" data-route="dashboard" class="active">📊 Dashboard</a></li>
+      <li><a href="#goals" data-route="goals">🎯 Goals</a></li>
+      <li><a href="#habits-metrics" data-route="habits-metrics">📋 Habits & Metrics</a></li>
+      <li><a href="#pdf-generator" data-route="pdf-generator">📄 Weekly PDF</a></li>
+      <li><a href="#data-entry" data-route="data-entry">📝 Data Entry</a></li>
+      <li><a href="#reviews" data-route="reviews">📈 Reviews</a></li>
+      <li><a href="#settings" data-route="settings">⚙️ Settings</a></li>
+    </ul>
+  </nav>
+
+  <!-- Notification Container -->
+  <div id="notification-container"></div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Dashboard Page -->
+    <div id="dashboard-container"></div>
+
+    <!-- Goals Page -->
+    <div id="goals-container"></div>
+
+    <!-- Habits & Metrics Page -->
+    <div id="habits-metrics-container"></div>
+
+    <!-- PDF Generator Page -->
+    <div id="pdf-generator-container"></div>
+
+    <!-- Data Entry Page -->
+    <div id="data-entry-container"></div>
+
+    <!-- Reviews Page -->
+    <div id="reviews-container"></div>
+
+    <!-- Settings Page -->
+    <div id="settings-container"></div>
+  </main>
+
+  <!-- Footer (optional) -->
+  <footer style="text-align: center; padding: var(--spacing-lg); color: var(--color-gray-500); font-size: var(--font-size-sm); border-top: 1px solid var(--color-gray-200);">
+    <p>Personal Goal Tracker v0.1.0 | All data stored locally in your browser</p>
+  </footer>
+
+  <!-- JavaScript Modules -->
+  <script src="src/js/utils.js"></script>
+  <script src="src/js/storage.js"></script>
+  <script src="src/js/router.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script src="src/js/app.js"></script>
+
+  <!-- Page Loader Script -->
+  <script>
+    /**
+     * Load HTML page templates into the DOM
+     */
+    async function loadPages() {
+      const pages = [
+        { id: 'dashboard-container', file: 'src/pages/dashboard.html' },
+        { id: 'goals-container', file: 'src/pages/goals.html' },
+        { id: 'habits-metrics-container', file: 'src/pages/habits-metrics.html' },
+        { id: 'pdf-generator-container', file: 'src/pages/pdf-generator.html' },
+        { id: 'data-entry-container', file: 'src/pages/data-entry.html' },
+        { id: 'reviews-container', file: 'src/pages/reviews.html' },
+        { id: 'settings-container', file: 'src/pages/settings.html' }
+      ];
+
+      for (const page of pages) {
+        try {
+          const response = await fetch(page.file);
+          if (response.ok) {
+            const html = await response.text();
+            document.getElementById(page.id).innerHTML = html;
+          } else {
+            console.error(`Failed to load ${page.file}: ${response.status}`);
+          }
+        } catch (error) {
+          console.error(`Error loading ${page.file}:`, error);
+        }
+      }
+
+      // Initialize app after pages are loaded
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          App.init();
+        });
+      } else {
+        App.init();
+      }
+    }
+
+    // Load pages when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadPages);
+    } else {
+      loadPages();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<div data-page="reviews" class="container py-lg mt-lg">
+  <h1>Reviews & Data Management</h1>
+  <p class="text-muted">Import review summaries from Claude and manage your data</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+    <!-- Export Data Section -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📤 Export Data</h3>
+      </div>
+      <div class="card-body">
+        <p>Export your data for review with Claude or as a backup.</p>
+
+        <div class="form-group mt-lg">
+          <label class="form-label">Select Export Type:</label>
+          <select class="form-select" id="export-type">
+            <option value="monthly">Monthly Export (Last 30 days)</option>
+            <option value="quarterly">Quarterly Export (Full quarter)</option>
+            <option value="all">All Data Backup</option>
+          </select>
+        </div>
+
+        <button class="button button-primary button-block" onclick="console.log('Export data')">
+          📥 Download JSON Export
+        </button>
+        <p class="form-help-text mt-md">You can upload this file to Claude Projects for AI review and analysis.</p>
+      </div>
+    </div>
+
+    <!-- Import Review Section -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📥 Import Review Summary</h3>
+      </div>
+      <div class="card-body">
+        <form id="import-review-form">
+          <div class="form-group">
+            <label class="form-label form-label-required">Review Summary</label>
+            <textarea class="form-textarea" name="summary" required placeholder="Paste Claude's review summary here..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Review Type</label>
+            <select class="form-select" name="review_type" required>
+              <option value="">-- Select --</option>
+              <option value="monthly">Monthly Review</option>
+              <option value="quarterly">Quarterly Review</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your Update Notes (optional)</label>
+            <textarea class="form-textarea" name="updates" placeholder="Any changes you're making based on this review..."></textarea>
+          </div>
+
+          <button type="submit" class="button button-success button-block">💾 Save Review Summary</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review History -->
+  <div class="card mt-xl">
+    <div class="card-header">
+      <h3 class="card-title">Review History</h3>
+    </div>
+    <div class="card-body" id="reviews-list">
+      <p class="text-muted">No reviews imported yet. Export your data and upload it to Claude!</p>
+    </div>
+  </div>
+</div>
