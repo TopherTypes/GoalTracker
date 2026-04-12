@@ -408,3 +408,83 @@ hr {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Mobile Responsive Typography */
+@media (max-width: 768px) {
+  h1 {
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--spacing-md);
+  }
+
+  h2 {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  h3 {
+    font-size: var(--font-size-lg);
+  }
+
+  h4, h5, h6 {
+    font-size: var(--font-size-base);
+  }
+
+  p {
+    margin-bottom: var(--spacing-md);
+    line-height: var(--line-height-relaxed);
+  }
+
+  ul, ol {
+    margin-left: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+  }
+
+  li {
+    margin-bottom: var(--spacing-xs);
+  }
+
+  code, pre {
+    font-size: var(--font-size-sm);
+  }
+
+  pre {
+    padding: var(--spacing-md);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Page containers */
+  [data-page] {
+    padding: var(--spacing-md) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+
+  h3, h4, h5, h6 {
+    font-size: var(--font-size-base);
+  }
+
+  p {
+    font-size: var(--font-size-sm);
+  }
+
+  ul, ol {
+    margin-left: var(--spacing-sm);
+  }
+
+  code, pre {
+    font-size: var(--font-size-xs);
+  }
+
+  [data-page] {
+    padding: var(--spacing-sm) !important;
+  }
+}

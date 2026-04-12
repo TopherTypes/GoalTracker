@@ -25,6 +25,14 @@
       box-shadow: var(--shadow-sm);
     }
 
+    header.app-header .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
     header h1 {
       margin: 0;
       font-size: var(--font-size-2xl);
@@ -36,25 +44,80 @@
       padding: 0;
     }
 
-    nav {
+    nav.app-nav {
       margin: 0;
       border: none;
       padding: var(--spacing-md) var(--spacing-lg);
       border-bottom: 1px solid var(--color-gray-200);
     }
 
-    nav ul {
+    nav.app-nav ul {
       max-width: 1280px;
       margin: 0 auto;
+      display: flex;
+      gap: var(--spacing-md);
+      list-style: none;
+      padding: 0;
     }
 
-    nav a {
+    nav.app-nav a {
       border-bottom: 2px solid transparent;
+      padding: var(--spacing-sm) 0;
+      display: inline-block;
+      text-decoration: none;
+      color: var(--color-gray-700);
+      transition: color var(--transition-fast), border-color var(--transition-fast);
     }
 
-    nav a.active {
+    nav.app-nav a:hover {
+      color: var(--color-primary);
+    }
+
+    nav.app-nav a.active {
       border-bottom-color: var(--color-primary);
       color: var(--color-primary);
+    }
+
+    /* Hamburger Menu Button */
+    .menu-button {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      gap: 5px;
+    }
+
+    .menu-button span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background-color: var(--color-gray-700);
+      border-radius: 2px;
+      transition: all var(--transition-fast);
+    }
+
+    .menu-button[aria-expanded="true"] span:nth-child(1) {
+      transform: rotate(45deg) translate(8px, 8px);
+    }
+
+    .menu-button[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-button[aria-expanded="true"] span:nth-child(3) {
+      transform: rotate(-45deg) translate(8px, -8px);
+    }
+
+    @media (prefers-color-scheme: dark), .dark {
+      .menu-button span {
+        background-color: var(--color-gray-200);
+      }
     }
 
     #notification-container {
@@ -92,37 +155,110 @@
 
     /* Responsive header */
     @media (max-width: 768px) {
-      header {
+      header.app-header {
         padding: var(--spacing-md);
+      }
+
+      header.app-header .header-content {
+        flex-direction: row;
+        gap: var(--spacing-md);
       }
 
       header h1 {
         font-size: var(--font-size-xl);
+        flex: 1;
+        margin: 0;
       }
 
-      nav {
-        padding: var(--spacing-sm) var(--spacing-md);
+      .menu-button {
+        flex-shrink: 0;
       }
 
-      nav ul {
-        gap: var(--spacing-md);
-        overflow-x: auto;
+      nav.app-nav {
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: all var(--transition-fast);
+        border-bottom: none;
+      }
+
+      @media (prefers-color-scheme: dark), .dark {
+        nav.app-nav {
+          background-color: var(--color-gray-200);
+        }
+      }
+
+      nav.app-nav.active {
+        max-height: 500px;
+        opacity: 1;
+        border-bottom: 1px solid var(--color-gray-200);
+        overflow-y: auto;
+        padding: var(--spacing-md) var(--spacing-lg);
+      }
+
+      nav.app-nav ul {
+        flex-direction: column;
+        gap: 0;
+        max-width: 100%;
+      }
+
+      nav.app-nav a {
+        display: block;
+        padding: var(--spacing-md) 0;
+        border-bottom: 1px solid var(--color-gray-100);
+        border-left: none;
+      }
+
+      nav.app-nav a:last-child {
+        border-bottom: none;
       }
 
       #notification-container {
         max-width: calc(100vw - var(--spacing-lg) * 2);
+        right: var(--spacing-md);
+      }
+    }
+
+    @media (max-width: 480px) {
+      header.app-header {
+        padding: var(--spacing-sm);
+      }
+
+      header.app-header .header-content {
+        gap: var(--spacing-sm);
+      }
+
+      header h1 {
+        font-size: var(--font-size-lg);
+      }
+
+      .menu-button {
+        width: 40px;
+        height: 40px;
+      }
+
+      nav.app-nav {
+        padding: var(--spacing-md);
       }
     }
   </style>
 </head>
 <body>
   <!-- Header -->
-  <header>
-    <h1>🎯 Personal Goal Tracker</h1>
+  <header class="app-header">
+    <div class="header-content">
+      <h1>🎯 Personal Goal Tracker</h1>
+      <button id="mobile-menu-toggle" class="menu-button hidden-desktop" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
   </header>
 
   <!-- Navigation -->
-  <nav>
+  <nav id="mobile-nav" class="app-nav">
     <ul>
       <li><a href="#dashboard" data-route="dashboard" class="active">📊 Dashboard</a></li>
       <li><a href="#goals" data-route="goals">🎯 Goals</a></li>
