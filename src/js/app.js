@@ -2872,8 +2872,13 @@ const App = (() => {
     const activeMetrics = includeMetrics ? Storage.getActiveMetrics(currentQuarter) : [];
 
     // Create PDF using jsPDF
-    const { jsPDF } = window;
-    const doc = new jsPDF({
+    const jsPDFLibrary = window.jsPDF;
+    if (!jsPDFLibrary) {
+      alert('PDF library failed to load. Please refresh the page and try again.');
+      return;
+    }
+
+    const doc = new jsPDFLibrary({
       orientation: 'portrait',
       unit: 'mm',
       format: 'a4'
