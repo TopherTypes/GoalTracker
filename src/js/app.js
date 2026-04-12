@@ -216,21 +216,45 @@ const App = (() => {
       }
     }
 
-    // Render habits list
+    // Get recent entries for stats calculation
+    const allEntries = Storage.loadDailyEntries();
+    const currentDate = new Date();
+    const sevenDaysAgo = new Date(currentDate.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const recentEntries = allEntries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= sevenDaysAgo && entryDate <= currentDate;
+    });
+
+    // Render habits list with completion rate
     const habitsList = document.querySelector('#dashboard-habits-list');
     if (habitsList) {
       if (habits.length > 0) {
         habitsList.innerHTML = `
           <ul style="margin: 0; padding: 0; list-style: none;">
-            ${habits.map(habit => `
-              <li style="padding: var(--spacing-xs) 0; border-bottom: 1px solid var(--color-gray-200);">
-                <div style="display: flex; align-items: center;">
-                  <span style="margin-right: var(--spacing-sm);">✓</span>
-                  <span>${habit.title}</span>
-                  ${habit.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500); margin-left: auto;">(One-off)</span>' : ''}
-                </div>
-              </li>
-            `).join('')}
+            ${habits.map(habit => {
+              // Calculate completion rate for this habit from recent entries
+              const habitEntries = recentEntries.filter(e => e.habits && e.habits[habit.id]);
+              const completionRate = recentEntries.length > 0 ? Math.round((habitEntries.length / recentEntries.length) * 100) : 0;
+              const completionColor = completionRate >= 80 ? 'var(--color-success)' : completionRate >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
+              const trend = Utils.detectMetricTrend(recentEntries, habit.id);
+              const trendIcon = getTrendIcon(trend.direction);
+
+              return `
+                <li style="padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-gray-200);">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; flex: 1;">
+                      <span style="margin-right: var(--spacing-sm); font-size: 1.1rem;">✓</span>
+                      <span>${habit.title}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: var(--spacing-xs); margin-left: var(--spacing-sm);">
+                      <span style="font-size: 0.9rem; font-weight: 600; color: ${completionColor}; min-width: 40px; text-align: right;">${completionRate}%</span>
+                      <span style="font-size: 1.2rem;">${trendIcon}</span>
+                    </div>
+                  </div>
+                  ${habit.is_one_off ? '<p style="font-size: var(--font-size-sm); color: var(--color-orange-500); margin: var(--spacing-xs) 0 0 0;">(One-off)</p>' : ''}
+                </li>
+              `;
+            }).join('')}
           </ul>
         `;
       } else {
@@ -238,21 +262,39 @@ const App = (() => {
       }
     }
 
-    // Render metrics list
+    // Render metrics list with average value and trend
     const metricsList = document.querySelector('#dashboard-metrics-list');
     if (metricsList) {
       if (metrics.length > 0) {
         metricsList.innerHTML = `
           <ul style="margin: 0; padding: 0; list-style: none;">
-            ${metrics.map(metric => `
-              <li style="padding: var(--spacing-xs) 0; border-bottom: 1px solid var(--color-gray-200);">
-                <div style="display: flex; align-items: center;">
-                  <span style="margin-right: var(--spacing-sm);">📊</span>
-                  <span>${metric.title}</span>
-                  ${metric.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500); margin-left: auto;">(One-off)</span>' : ''}
-                </div>
-              </li>
-            `).join('')}
+            ${metrics.map(metric => {
+              // Get metric values from recent entries
+              const metricValues = recentEntries
+                .filter(e => e.metrics && e.metrics[metric.id] !== undefined && e.metrics[metric.id] !== null && e.metrics[metric.id] !== '')
+                .map(e => parseFloat(e.metrics[metric.id]))
+                .filter(v => !isNaN(v));
+
+              const avgValue = metricValues.length > 0 ? (Math.round(Utils.calculateAverage(metricValues) * 10) / 10) : 'N/A';
+              const trend = Utils.detectMetricTrend(recentEntries, metric.id);
+              const trendIcon = getTrendIcon(trend.direction);
+
+              return `
+                <li style="padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-gray-200);">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; flex: 1;">
+                      <span style="margin-right: var(--spacing-sm); font-size: 1.1rem;">📊</span>
+                      <span>${metric.title}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: var(--spacing-xs); margin-left: var(--spacing-sm);">
+                      <span style="font-size: 0.9rem; font-weight: 600; color: var(--color-info); min-width: 40px; text-align: right;">${avgValue}</span>
+                      <span style="font-size: 1.2rem;">${trendIcon}</span>
+                    </div>
+                  </div>
+                  ${metric.is_one_off ? '<p style="font-size: var(--font-size-sm); color: var(--color-orange-500); margin: var(--spacing-xs) 0 0 0;">(One-off)</p>' : ''}
+                </li>
+              `;
+            }).join('')}
           </ul>
         `;
       } else {
