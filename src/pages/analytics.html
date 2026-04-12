@@ -6,7 +6,7 @@
   <div class="card mb-xl">
     <div class="card-body" style="padding: var(--spacing-md);">
       <div class="form-group" style="margin-bottom: 0;">
-        <label class="form-label">Select Quarter:</label>
+        <label class="form-label" for="quarter-selector">Select Quarter:</label>
         <select class="form-select" id="quarter-selector">
           <!-- Options populated by JavaScript -->
         </select>
@@ -59,17 +59,17 @@
   <!-- Habits Performance Section -->
   <div class="card mb-xl">
     <div class="card-header">
-      <h3 class="card-title">📊 Habits Performance</h3>
+      <h3 class="card-title"><span aria-hidden="true">📊</span> Habits Performance</h3>
     </div>
     <div class="card-body">
       <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;" aria-label="Habits performance table">
           <thead>
             <tr style="border-bottom: 2px solid var(--color-border);">
-              <th style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Habit</th>
-              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Completion</th>
-              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Streak</th>
-              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Trend</th>
+              <th scope="col" style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Habit</th>
+              <th scope="col" style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Completion</th>
+              <th scope="col" style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Streak</th>
+              <th scope="col" style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Trend</th>
             </tr>
           </thead>
           <tbody id="habits-table-body">
@@ -86,17 +86,17 @@
   <!-- Metrics Trends Section -->
   <div class="card mb-xl">
     <div class="card-header">
-      <h3 class="card-title">📈 Metrics Trends</h3>
+      <h3 class="card-title"><span aria-hidden="true">📈</span> Metrics Trends</h3>
     </div>
     <div class="card-body">
       <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;" aria-label="Metrics trends table">
           <thead>
             <tr style="border-bottom: 2px solid var(--color-border);">
-              <th style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Metric</th>
-              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Average</th>
-              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Min - Max</th>
-              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Trend</th>
+              <th scope="col" style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Metric</th>
+              <th scope="col" style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Average</th>
+              <th scope="col" style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Min - Max</th>
+              <th scope="col" style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Trend</th>
             </tr>
           </thead>
           <tbody id="metrics-table-body">

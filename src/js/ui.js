@@ -239,6 +239,12 @@ const UI = (() => {
     const container = document.querySelector('#notification-container') || document.body;
     container.appendChild(notification);
 
+    // Announce to screen readers via live region
+    const srLiveRegion = document.querySelector('#sr-live-region');
+    if (srLiveRegion) {
+      srLiveRegion.textContent = message;
+    }
+
     const closeBtn = notification.querySelector('.alert-close');
     closeBtn.addEventListener('click', () => {
       notification.remove();
@@ -248,6 +254,16 @@ const UI = (() => {
       setTimeout(() => {
         notification.remove();
       }, duration);
+    }
+  }
+
+  /**
+   * Announce a message to screen readers via live region
+   */
+  function announceToScreenReader(message) {
+    const srLiveRegion = document.querySelector('#sr-live-region');
+    if (srLiveRegion) {
+      srLiveRegion.textContent = message;
     }
   }
 
@@ -404,6 +420,7 @@ const UI = (() => {
     clear,
     disable,
     enable,
+    announceToScreenReader,
     showNotification,
     showConfirm,
     showModal,
