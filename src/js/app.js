@@ -27,6 +27,9 @@ const App = (() => {
       return;
     }
 
+    // Initialize dark mode
+    initializeDarkMode();
+
     // Initialize state
     state.currentQuarter = Utils.getCurrentQuarter();
 
@@ -1801,6 +1804,47 @@ const App = (() => {
   }
 
   /**
+   * Initialize dark mode from saved preference
+   */
+  function initializeDarkMode() {
+    const appConfig = Storage.loadAppConfig();
+    const darkModeEnabled = appConfig.darkMode !== undefined ? appConfig.darkMode : true; // Default to dark mode
+
+    if (darkModeEnabled) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    // Update the toggle checkbox if it exists
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    if (darkModeToggle) {
+      darkModeToggle.checked = darkModeEnabled;
+    }
+  }
+
+  /**
+   * Toggle dark mode
+   */
+  function toggleDarkMode() {
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    const newDarkModeState = !isDarkMode;
+
+    if (newDarkModeState) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    // Save preference to app config
+    const appConfig = Storage.loadAppConfig();
+    appConfig.darkMode = newDarkModeState;
+    Storage.saveAppConfig(appConfig);
+
+    console.log(`Dark mode ${newDarkModeState ? 'enabled' : 'disabled'}`);
+  }
+
+  /**
    * Get app state
    */
   function getState() {
@@ -1837,7 +1881,9 @@ const App = (() => {
     editMetric,
     deleteMetric,
     loadWeekForEdit,
-    handleGeneratePDF
+    handleGeneratePDF,
+    toggleDarkMode,
+    initializeDarkMode
   };
 })();
 

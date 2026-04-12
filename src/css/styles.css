@@ -70,9 +70,23 @@
   --transition-slow: 300ms ease-in-out;
 }
 
-/* Dark Mode (optional, can be toggled) */
-@media (prefers-color-scheme: dark) {
+/* Dark Mode Color Variants */
+:root {
+  /* Light mode color variants */
+  --color-primary-dark: #1e40af;     /* Darker blue for dark mode */
+  --color-primary-light-dark: #3b82f6; /* Lighter blue text on dark backgrounds */
+  --color-success-dark: #059669;     /* Darker green for dark mode */
+  --color-success-light-dark: #6ee7b7; /* Lighter green text on dark backgrounds */
+  --color-warning-dark: #d97706;     /* Darker amber for dark mode */
+  --color-warning-light-dark: #fbbf24; /* Lighter amber text on dark backgrounds */
+  --color-danger-dark: #dc2626;      /* Darker red for dark mode */
+  --color-danger-light-dark: #f87171; /* Lighter red text on dark backgrounds */
+}
+
+/* Dark Mode (via media query and .dark class) */
+@media (prefers-color-scheme: dark), .dark {
   :root {
+    /* Dark mode background and text colors */
     --color-gray-50: #0f172a;
     --color-gray-100: #1e293b;
     --color-gray-200: #334155;
@@ -83,7 +97,27 @@
     --color-gray-700: #cbd5e1;
     --color-gray-800: #e2e8f0;
     --color-gray-900: #f1f5f9;
+
+    /* Dark mode primary colors (lighter for text) */
+    --color-primary: #60a5fa;        /* Lighter blue for dark mode */
+    --color-primary-light: #1e3a8a;  /* Darker blue background in dark mode */
+
+    /* Dark mode success colors */
+    --color-success: #6ee7b7;        /* Lighter green for dark mode */
+    --color-success-light: #064e3b;  /* Darker green background in dark mode */
+
+    /* Dark mode warning colors */
+    --color-warning: #fbbf24;        /* Lighter amber for dark mode */
+    --color-warning-light: #78350f;  /* Darker amber background in dark mode */
+
+    /* Dark mode danger colors */
+    --color-danger: #f87171;         /* Lighter red for dark mode */
+    --color-danger-light: #7f1d1d;   /* Darker red background in dark mode */
   }
+}
+
+.dark {
+  color-scheme: dark;
 }
 
 /* Reset and Base Styles */
@@ -107,11 +141,16 @@ body {
   transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark), .dark {
   body {
-    color: var(--color-gray-100);
-    background-color: var(--color-gray-900);
+    color: var(--color-gray-900);
+    background-color: var(--color-gray-50);
   }
+}
+
+.dark body {
+  color: var(--color-gray-900);
+  background-color: var(--color-gray-50);
 }
 
 /* Typography */
@@ -170,6 +209,14 @@ code, pre {
   background-color: var(--color-gray-100);
   border-radius: var(--radius-md);
   padding: 0.2em 0.4em;
+  color: var(--color-gray-900);
+}
+
+@media (prefers-color-scheme: dark), .dark {
+  code, pre {
+    background-color: var(--color-gray-200);
+    color: var(--color-gray-50);
+  }
 }
 
 pre {
@@ -202,15 +249,34 @@ th {
   text-align: left;
   font-weight: var(--font-weight-semibold);
   border-bottom: 2px solid var(--color-gray-300);
+  color: var(--color-gray-900);
 }
 
 td {
   padding: var(--spacing-sm) var(--spacing-md);
   border-bottom: 1px solid var(--color-gray-300);
+  color: var(--color-gray-900);
 }
 
 tbody tr:hover {
   background-color: var(--color-gray-100);
+}
+
+@media (prefers-color-scheme: dark), .dark {
+  th {
+    background-color: var(--color-gray-200);
+    color: var(--color-gray-50);
+    border-bottom-color: var(--color-gray-400);
+  }
+
+  td {
+    border-bottom-color: var(--color-gray-400);
+    color: var(--color-gray-900);
+  }
+
+  tbody tr:hover {
+    background-color: var(--color-gray-300);
+  }
 }
 
 /* Horizontal Rules */
@@ -224,6 +290,13 @@ hr {
 ::selection {
   background-color: var(--color-primary-light);
   color: var(--color-gray-900);
+}
+
+@media (prefers-color-scheme: dark), .dark {
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-gray-50);
+  }
 }
 
 /* Focus States */
@@ -251,6 +324,20 @@ hr {
   background: var(--color-gray-400);
 }
 
+@media (prefers-color-scheme: dark), .dark {
+  ::-webkit-scrollbar-track {
+    background: var(--color-gray-200);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-400);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-500);
+  }
+}
+
 /* Utility Classes */
 .text-center {
   text-align: center;
@@ -266,6 +353,12 @@ hr {
 
 .text-muted {
   color: var(--color-gray-500);
+}
+
+@media (prefers-color-scheme: dark), .dark {
+  .text-muted {
+    color: var(--color-gray-600);
+  }
 }
 
 .text-small {
