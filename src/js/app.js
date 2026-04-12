@@ -1073,7 +1073,439 @@ const App = (() => {
    * Render data entry page
    */
   function renderDataEntryPage() {
-    // This will be populated in Phase 1
+    const weekSelector = document.getElementById('week-selector');
+    const customDateRange = document.getElementById('custom-date-range');
+
+    if (!weekSelector) return;
+
+    // Reset and show placeholder
+    const grid = document.getElementById('data-entry-grid');
+    if (grid) {
+      grid.innerHTML = '<p class="text-muted">Select a week above to start entering data</p>';
+    }
+
+    // Setup week selector listener
+    weekSelector.addEventListener('change', handleWeekSelection, { once: false });
+
+    // Setup custom date input listeners
+    const customStart = document.getElementById('custom-start-date');
+    const customEnd = document.getElementById('custom-end-date');
+    if (customStart && customEnd) {
+      customStart.addEventListener('change', () => handleWeekSelection());
+      customEnd.addEventListener('change', () => handleWeekSelection());
+    }
+
+    // Setup form submission
+    const form = document.getElementById('data-entry-form');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSaveWeekData();
+      });
+    }
+
+    // Load and display previously entered weeks
+    renderPreviousEntriesList();
+
+    // Set default to current week
+    if (weekSelector.value === '') {
+      weekSelector.value = 'current';
+      handleWeekSelection();
+    }
+  }
+
+  /**
+   * Handle week selection change
+   */
+  function handleWeekSelection() {
+    const weekSelector = document.getElementById('week-selector');
+    const customDateRange = document.getElementById('custom-date-range');
+    const selection = weekSelector.value;
+
+    let weekStart, weekEnd;
+
+    if (selection === 'current') {
+      weekStart = Utils.getWeekStart(new Date());
+      weekEnd = Utils.getWeekEnd(new Date());
+      customDateRange.style.display = 'none';
+    } else if (selection === 'previous') {
+      const lastWeek = new Date();
+      lastWeek.setDate(lastWeek.getDate() - 7);
+      weekStart = Utils.getWeekStart(lastWeek);
+      weekEnd = Utils.getWeekEnd(lastWeek);
+      customDateRange.style.display = 'none';
+    } else if (selection === 'custom') {
+      customDateRange.style.display = 'block';
+      const customStart = document.getElementById('custom-start-date');
+      const customEnd = document.getElementById('custom-end-date');
+
+      if (!customStart.value || !customEnd.value) {
+        const grid = document.getElementById('data-entry-grid');
+        grid.innerHTML = '<p class="text-muted">Please select start and end dates</p>';
+        return;
+      }
+
+      weekStart = new Date(customStart.value);
+      weekEnd = new Date(customEnd.value);
+    } else {
+      return;
+    }
+
+    renderDataGrid(weekStart, weekEnd);
+  }
+
+  /**
+   * Render the 7-day data entry grid
+   */
+  function renderDataGrid(weekStart, weekEnd) {
+    const grid = document.getElementById('data-entry-grid');
+    const weekTitle = document.getElementById('week-title');
+    const habits = Storage.getActiveHabits(state.currentQuarter);
+    const metrics = Storage.getActiveMetrics(state.currentQuarter);
+    const existingEntries = Storage.getEntriesForRange(weekStart, weekEnd);
+
+    // Create a map of entries by date for quick lookup
+    const entriesByDate = {};
+    existingEntries.forEach(entry => {
+      entriesByDate[entry.date] = entry;
+    });
+
+    // Update week title
+    const startFormatted = Utils.formatDateReadable(weekStart);
+    const endFormatted = Utils.formatDateReadable(weekEnd);
+    weekTitle.textContent = `Week of ${startFormatted} - ${endFormatted}`;
+
+    // Get 7 days of the week
+    const weekDates = Utils.getWeekDates(weekStart);
+
+    // Check if there are any habits or metrics
+    if (habits.length === 0 && metrics.length === 0) {
+      grid.innerHTML = '<p class="text-muted">No habits or metrics to track. Create them in the Habits & Metrics page.</p>';
+      return;
+    }
+
+    // Build grid HTML
+    let gridHTML = '<div class="table-wrapper"><table class="data-table" style="width: 100%; border-collapse: collapse;">';
+
+    // Header row with day names and dates
+    gridHTML += '<thead><tr><th style="text-align: left; padding: var(--spacing-sm); border: 1px solid var(--color-gray-200);">Item</th>';
+    weekDates.forEach(date => {
+      const dayName = Utils.getShortDayName(date);
+      const dayNum = date.getDate();
+      gridHTML += `<th style="text-align: center; padding: var(--spacing-sm); border: 1px solid var(--color-gray-200);">${dayName}<br><small>${dayNum}</small></th>`;
+    });
+    gridHTML += '</tr></thead><tbody>';
+
+    // Habits rows
+    habits.forEach(habit => {
+      gridHTML += `<tr><td style="padding: var(--spacing-sm); border: 1px solid var(--color-gray-200); font-weight: 500;">${habit.title}${habit.is_one_off ? ' <span style="color: var(--color-orange-600);">(one-off)</span>' : ''}</td>`;
+
+      weekDates.forEach(date => {
+        const dateStr = Utils.formatDateISO(date);
+        const entry = entriesByDate[dateStr];
+        const isChecked = entry && entry.habits && entry.habits[habit.id] ? 'checked' : '';
+
+        gridHTML += `<td style="text-align: center; padding: var(--spacing-sm); border: 1px solid var(--color-gray-200);">
+          <input type="checkbox" class="habit-check" data-habit-id="${habit.id}" data-date="${dateStr}" ${isChecked}>
+        </td>`;
+      });
+
+      gridHTML += '</tr>';
+    });
+
+    // Metrics rows
+    metrics.forEach(metric => {
+      gridHTML += `<tr><td style="padding: var(--spacing-sm); border: 1px solid var(--color-gray-200); font-weight: 500;">${metric.title}${metric.is_one_off ? ' <span style="color: var(--color-orange-600);">(one-off)</span>' : ''}</td>`;
+
+      weekDates.forEach(date => {
+        const dateStr = Utils.formatDateISO(date);
+        const entry = entriesByDate[dateStr];
+        const value = entry && entry.metrics && entry.metrics[metric.id] ? entry.metrics[metric.id] : '';
+
+        gridHTML += `<td style="text-align: center; padding: var(--spacing-sm); border: 1px solid var(--color-gray-200);">
+          <input type="number" min="0" max="10" class="metric-input" data-metric-id="${metric.id}" data-date="${dateStr}" value="${value}" style="width: 50px; padding: var(--spacing-xs);">
+        </td>`;
+      });
+
+      gridHTML += '</tr>';
+    });
+
+    gridHTML += '</tbody></table></div>';
+
+    grid.innerHTML = gridHTML;
+
+    // Check for missing data in previous week
+    checkMissingPreviousWeekData();
+  }
+
+  /**
+   * Check if previous week has missing data and show warning
+   */
+  function checkMissingPreviousWeekData() {
+    const now = new Date();
+    const lastWeek = new Date(now);
+    lastWeek.setDate(lastWeek.getDate() - 7);
+
+    const lastWeekStart = Utils.getWeekStart(lastWeek);
+    const lastWeekEnd = Utils.getWeekEnd(lastWeek);
+    const lastWeekEntries = Storage.getEntriesForRange(lastWeekStart, lastWeekEnd);
+
+    const habits = Storage.getActiveHabits(state.currentQuarter);
+    const metrics = Storage.getActiveMetrics(state.currentQuarter);
+    const expectedDays = 7;
+    const totalExpectedEntries = (habits.length + metrics.length) * expectedDays;
+
+    if (lastWeekEntries.length === 0 && (habits.length > 0 || metrics.length > 0)) {
+      // Previous week has no entries at all
+      const alert = document.createElement('div');
+      alert.className = 'alert alert-warning';
+      alert.innerHTML = '⚠️ <strong>Previous week incomplete</strong> - You have not entered any data for the previous week yet.';
+
+      const grid = document.getElementById('data-entry-grid');
+      if (grid && grid.parentElement) {
+        grid.parentElement.insertBefore(alert, grid);
+      }
+    } else if (lastWeekEntries.length > 0 && lastWeekEntries.length < totalExpectedEntries) {
+      // Previous week is partially filled
+      const incompleteDays = [];
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(lastWeekStart);
+        date.setDate(date.getDate() + i);
+        const dateStr = Utils.formatDateISO(date);
+        const hasEntry = lastWeekEntries.some(e => e.date === dateStr);
+        if (!hasEntry) {
+          incompleteDays.push(Utils.getShortDayName(date));
+        }
+      }
+
+      if (incompleteDays.length > 0) {
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-warning';
+        alert.innerHTML = `⚠️ <strong>Previous week partially complete</strong> - Missing data for: ${incompleteDays.join(', ')}`;
+
+        const grid = document.getElementById('data-entry-grid');
+        if (grid && grid.parentElement) {
+          grid.parentElement.insertBefore(alert, grid);
+        }
+      }
+    }
+  }
+
+  /**
+   * Render previously entered weeks list
+   */
+  function renderPreviousEntriesList() {
+    const list = document.getElementById('previous-entries-list');
+    const allEntries = Storage.loadDailyEntries();
+
+    if (!list) return;
+
+    if (allEntries.length === 0) {
+      list.innerHTML = '<p class="text-muted">No previous entries yet</p>';
+      return;
+    }
+
+    // Group entries by week
+    const weekMap = {};
+    allEntries.forEach(entry => {
+      const date = new Date(entry.date);
+      const weekStart = Utils.getWeekStart(date);
+      const weekKey = Utils.formatDateISO(weekStart);
+
+      if (!weekMap[weekKey]) {
+        weekMap[weekKey] = {
+          weekStart: weekStart,
+          weekEnd: Utils.getWeekEnd(weekStart),
+          entryCount: 0
+        };
+      }
+      weekMap[weekKey].entryCount++;
+    });
+
+    // Sort weeks by date (newest first)
+    const weeks = Object.values(weekMap).sort((a, b) => b.weekStart - a.weekStart);
+
+    list.innerHTML = weeks.map(week => `
+      <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--color-gray-200); cursor: pointer;" onclick="App.loadWeekForEdit('${Utils.formatDateISO(week.weekStart)}')">
+        <strong>${Utils.formatDateReadable(week.weekStart)} - ${Utils.formatDateReadable(week.weekEnd)}</strong>
+        <span style="color: var(--color-gray-500);">(${week.entryCount} day${week.entryCount !== 1 ? 's' : ''})</span>
+      </div>
+    `).join('');
+  }
+
+  /**
+   * Load a week for editing
+   */
+  function loadWeekForEdit(weekStartStr) {
+    const weekStart = new Date(weekStartStr);
+    const weekSelector = document.getElementById('week-selector');
+    const customStart = document.getElementById('custom-start-date');
+    const customEnd = document.getElementById('custom-end-date');
+
+    // Set custom selection and load
+    weekSelector.value = 'custom';
+    customStart.value = weekStartStr;
+    customEnd.value = Utils.formatDateISO(Utils.getWeekEnd(weekStart));
+    document.getElementById('custom-date-range').style.display = 'block';
+
+    renderDataGrid(weekStart, Utils.getWeekEnd(weekStart));
+  }
+
+  /**
+   * Validate weekly data form
+   */
+  function validateWeekDataForm() {
+    const errors = [];
+    const weekSelector = document.getElementById('week-selector');
+
+    if (!weekSelector.value) {
+      errors.push('Please select a week');
+      return errors;
+    }
+
+    // Check if at least some data is entered
+    const checkboxes = document.querySelectorAll('.habit-check');
+    const inputs = document.querySelectorAll('.metric-input');
+
+    let hasData = false;
+
+    checkboxes.forEach(cb => {
+      if (cb.checked) hasData = true;
+    });
+
+    inputs.forEach(input => {
+      if (input.value && input.value !== '') hasData = true;
+    });
+
+    if (!hasData) {
+      errors.push('Please enter at least some data for the week');
+    }
+
+    // Validate metric ranges
+    inputs.forEach(input => {
+      const value = input.value;
+      if (value !== '' && value !== undefined) {
+        const num = parseInt(value);
+        if (isNaN(num) || num < 0 || num > 10) {
+          errors.push(`Metric values must be between 0 and 10`);
+          return;
+        }
+      }
+    });
+
+    return errors;
+  }
+
+  /**
+   * Show data entry form errors
+   */
+  function showDataEntryErrors(errors) {
+    const grid = document.getElementById('data-entry-grid');
+    const errorAlert = document.createElement('div');
+    errorAlert.id = 'data-entry-errors';
+    errorAlert.className = 'alert alert-danger';
+    errorAlert.innerHTML = errors.map(e => `<p>${e}</p>`).join('');
+
+    if (grid && grid.parentElement) {
+      grid.parentElement.insertBefore(errorAlert, grid);
+    }
+  }
+
+  /**
+   * Hide data entry form errors
+   */
+  function hideDataEntryErrors() {
+    const errorAlert = document.getElementById('data-entry-errors');
+    if (errorAlert) {
+      errorAlert.remove();
+    }
+  }
+
+  /**
+   * Handle save week data
+   */
+  function handleSaveWeekData() {
+    hideDataEntryErrors();
+    const errors = validateWeekDataForm();
+
+    if (errors.length > 0) {
+      showDataEntryErrors(errors);
+      return;
+    }
+
+    const weekSelector = document.getElementById('week-selector');
+    const selection = weekSelector.value;
+    let weekStart, weekEnd;
+
+    if (selection === 'current') {
+      weekStart = Utils.getWeekStart(new Date());
+      weekEnd = Utils.getWeekEnd(new Date());
+    } else if (selection === 'previous') {
+      const lastWeek = new Date();
+      lastWeek.setDate(lastWeek.getDate() - 7);
+      weekStart = Utils.getWeekStart(lastWeek);
+      weekEnd = Utils.getWeekEnd(lastWeek);
+    } else if (selection === 'custom') {
+      const customStart = document.getElementById('custom-start-date');
+      const customEnd = document.getElementById('custom-end-date');
+      weekStart = new Date(customStart.value);
+      weekEnd = new Date(customEnd.value);
+    }
+
+    // Get form values
+    const weekNotes = document.querySelector('textarea[name="week_notes"]').value.trim();
+    const checkboxes = document.querySelectorAll('.habit-check');
+    const inputs = document.querySelectorAll('.metric-input');
+
+    // Group data by date
+    const dataByDate = {};
+    const weekDates = Utils.getWeekDates(weekStart);
+
+    weekDates.forEach(date => {
+      const dateStr = Utils.formatDateISO(date);
+      dataByDate[dateStr] = {
+        date: dateStr,
+        habits: {},
+        metrics: {},
+        notes: weekNotes
+      };
+    });
+
+    // Collect habit data
+    checkboxes.forEach(cb => {
+      const habitId = cb.getAttribute('data-habit-id');
+      const date = cb.getAttribute('data-date');
+      dataByDate[date].habits[habitId] = cb.checked;
+    });
+
+    // Collect metric data
+    inputs.forEach(input => {
+      const metricId = input.getAttribute('data-metric-id');
+      const date = input.getAttribute('data-date');
+      const value = input.value;
+      if (value !== '') {
+        dataByDate[date].metrics[metricId] = parseInt(value);
+      }
+    });
+
+    // Save each day's data
+    Object.values(dataByDate).forEach(entry => {
+      // Only save if there's data
+      const hasHabits = Object.keys(entry.habits).length > 0;
+      const hasMetrics = Object.keys(entry.metrics).length > 0;
+      if (hasHabits || hasMetrics) {
+        Storage.saveDailyEntry(entry);
+      }
+    });
+
+    UI.showNotification('Week\'s data saved successfully!', 'success');
+
+    // Reset form
+    document.getElementById('data-entry-form').reset();
+    document.getElementById('week-selector').value = 'current';
+
+    // Re-render page to show updates
+    renderDataEntryPage();
   }
 
   /**
@@ -1163,7 +1595,8 @@ const App = (() => {
     editHabit,
     deleteHabit,
     editMetric,
-    deleteMetric
+    deleteMetric,
+    loadWeekForEdit
   };
 })();
 
