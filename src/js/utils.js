@@ -450,6 +450,209 @@ const Utils = (() => {
     return 'stable';
   }
 
+  /**
+   * Calculate comprehensive quarterly statistics
+   */
+  function calculateQuarterlyStats(entries, goals, habits, metrics, quarter) {
+    const period = {
+      start_date: formatDateISO(getQuarterStart(quarter)),
+      end_date: formatDateISO(getQuarterEnd(quarter))
+    };
+
+    const habitStats = calculateHabitCompletionRates(entries, habits, period);
+    const metricStats = calculateMetricTrends(entries, metrics, period);
+
+    // Calculate completion rate
+    const completionRate = entries.length > 0
+      ? calculatePercentage(entries.length, 90)
+      : 0;
+
+    // Calculate average habit completion
+    const avgHabitCompletion = habitStats.daily_average || 0;
+
+    return {
+      period_name: quarter,
+      period: period,
+      total_entries: entries.length,
+      entry_completion_rate: completionRate,
+      habit_stats: habitStats,
+      metric_stats: metricStats,
+      goals_count: goals.length,
+      summary: {
+        entry_completion: completionRate,
+        habit_completion: avgHabitCompletion,
+        metrics_tracked: Object.keys(metricStats.per_metric || {}).length
+      }
+    };
+  }
+
+  /**
+   * Calculate goal progress metrics
+   */
+  function calculateGoalProgress(goals, entries) {
+    const goalProgress = {};
+
+    goals.forEach(goal => {
+      const milestones = goal.milestones || [];
+      const completedMilestones = milestones.filter(m => m.completed_date).length;
+      const progressPercentage = milestones.length > 0
+        ? calculatePercentage(completedMilestones, milestones.length)
+        : 0;
+
+      goalProgress[goal.id] = {
+        name: goal.name,
+        status: goal.status,
+        total_milestones: milestones.length,
+        completed_milestones: completedMilestones,
+        progress_percentage: progressPercentage,
+        remaining_milestones: milestones.length - completedMilestones,
+        last_milestone: milestones.length > 0 ? milestones[milestones.length - 1] : null
+      };
+    });
+
+    return goalProgress;
+  }
+
+  /**
+   * Get completion rate for entries in a period
+   */
+  function getCompletionRate(entries, totalDaysInPeriod) {
+    if (totalDaysInPeriod === 0) return 0;
+    return calculatePercentage(entries.length, totalDaysInPeriod);
+  }
+
+  /**
+   * Get average value for a metric across entries
+   */
+  function getAverageMetricValue(entries, metricId) {
+    const values = entries
+      .filter(entry => entry.metrics && entry.metrics[metricId] !== undefined && entry.metrics[metricId] !== null && entry.metrics[metricId] !== '')
+      .map(entry => parseFloat(entry.metrics[metricId]))
+      .filter(v => !isNaN(v));
+
+    if (values.length === 0) return 0;
+    const avg = calculateAverage(values);
+    return Math.round(avg * 100) / 100;
+  }
+
+  /**
+   * Detect metric trend with confidence
+   */
+  function detectMetricTrend(entries, metricId) {
+    const values = entries
+      .filter(entry => entry.metrics && entry.metrics[metricId] !== undefined && entry.metrics[metricId] !== null && entry.metrics[metricId] !== '')
+      .map(entry => parseFloat(entry.metrics[metricId]))
+      .filter(v => !isNaN(v));
+
+    if (values.length < 2) {
+      return { direction: 'stable', confidence: 0 };
+    }
+
+    const recent = values.slice(-10);
+    const early = values.slice(0, 10);
+
+    const recentAvg = calculateAverage(recent);
+    const earlyAvg = calculateAverage(early);
+
+    let direction = 'stable';
+    let confidence = 0;
+
+    if (recentAvg > earlyAvg * 1.05) {
+      direction = 'up';
+      confidence = Math.min((recentAvg - earlyAvg) / earlyAvg, 1);
+    } else if (recentAvg < earlyAvg * 0.95) {
+      direction = 'down';
+      confidence = Math.min((earlyAvg - recentAvg) / earlyAvg, 1);
+    }
+
+    return { direction, confidence: Math.round(confidence * 100) / 100 };
+  }
+
+  /**
+   * Calculate habit streaks
+   */
+  function calculateStreaks(entries, habitId) {
+    const sortedEntries = entries
+      .filter(e => e.habits && e.habits[habitId] && e.habits[habitId].completed)
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    if (sortedEntries.length === 0) {
+      return { current_streak: 0, longest_streak: 0, last_completed: null };
+    }
+
+    let currentStreak = 1;
+    let longestStreak = 1;
+    let lastCompleted = sortedEntries[sortedEntries.length - 1].date;
+
+    // Check if current streak is still active (last entry is recent)
+    const lastEntryDate = new Date(sortedEntries[sortedEntries.length - 1].date);
+    const today = new Date();
+    const daysAgo = (today - lastEntryDate) / (1000 * 60 * 60 * 24);
+    const streakActive = daysAgo <= 1;
+
+    if (streakActive) {
+      // Calculate current streak backwards from most recent
+      for (let i = sortedEntries.length - 2; i >= 0; i--) {
+        const currDate = new Date(sortedEntries[i].date);
+        const nextDate = new Date(sortedEntries[i + 1].date);
+        const diffDays = (nextDate - currDate) / (1000 * 60 * 60 * 24);
+
+        if (diffDays === 1) {
+          currentStreak++;
+        } else {
+          break;
+        }
+      }
+    } else {
+      currentStreak = 0;
+    }
+
+    // Calculate longest streak
+    for (let i = 1; i < sortedEntries.length; i++) {
+      const currDate = new Date(sortedEntries[i].date);
+      const prevDate = new Date(sortedEntries[i - 1].date);
+      const diffDays = (currDate - prevDate) / (1000 * 60 * 60 * 24);
+
+      if (diffDays === 1) {
+        const tempStreak = 2;
+        for (let j = i + 1; j < sortedEntries.length; j++) {
+          const nextDate = new Date(sortedEntries[j].date);
+          const checkDate = new Date(sortedEntries[j - 1].date);
+          const checkDiff = (nextDate - checkDate) / (1000 * 60 * 60 * 24);
+          if (checkDiff === 1) {
+            tempStreak++;
+          } else {
+            break;
+          }
+        }
+        longestStreak = Math.max(longestStreak, tempStreak);
+      }
+    }
+
+    return {
+      current_streak: currentStreak,
+      longest_streak: Math.max(longestStreak, currentStreak),
+      last_completed: lastCompleted
+    };
+  }
+
+  /**
+   * Compare statistics between two quarters
+   */
+  function compareQuarters(currentStats, previousStats) {
+    if (!previousStats || !currentStats) {
+      return { error: 'Missing comparison data' };
+    }
+
+    const comparison = {
+      completion_change: currentStats.entry_completion_rate - previousStats.entry_completion_rate,
+      habit_completion_change: (currentStats.habit_stats.daily_average || 0) - (previousStats.habit_stats.daily_average || 0),
+      metrics_tracked_change: (Object.keys(currentStats.metric_stats.per_metric || {}).length - Object.keys(previousStats.metric_stats.per_metric || {}).length)
+    };
+
+    return comparison;
+  }
+
   return {
     generateUUID,
     getCurrentQuarter,
@@ -487,7 +690,14 @@ const Utils = (() => {
     getDateRange,
     calculateHabitCompletionRates,
     calculateMetricTrends,
-    detectTrendDirection
+    detectTrendDirection,
+    calculateQuarterlyStats,
+    calculateGoalProgress,
+    getCompletionRate,
+    getAverageMetricValue,
+    detectMetricTrend,
+    calculateStreaks,
+    compareQuarters
   };
 })();
 
