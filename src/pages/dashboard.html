@@ -1,0 +1,77 @@
+<div data-page="dashboard" class="container py-lg mt-lg">
+  <h1>Dashboard</h1>
+  <p class="text-muted">Overview of your current goals, habits, and metrics</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-lg mb-xl">
+    <!-- Goals Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Active Goals</h3>
+      </div>
+      <div class="card-body">
+        <p style="font-size: 2rem; font-weight: bold; margin: 0;">
+          <span id="dashboard-goals-count">0</span>
+        </p>
+        <p style="color: var(--color-gray-500); margin: var(--spacing-sm) 0 0 0;">goals to track</p>
+      </div>
+    </div>
+
+    <!-- Habits Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Active Habits</h3>
+      </div>
+      <div class="card-body">
+        <p style="font-size: 2rem; font-weight: bold; margin: 0;">
+          <span id="dashboard-habits-count">0</span>
+        </p>
+        <p style="color: var(--color-gray-500); margin: var(--spacing-sm) 0 0 0;">habits this quarter</p>
+      </div>
+    </div>
+
+    <!-- Metrics Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Active Metrics</h3>
+      </div>
+      <div class="card-body">
+        <p style="font-size: 2rem; font-weight: bold; margin: 0;">
+          <span id="dashboard-metrics-count">0</span>
+        </p>
+        <p style="color: var(--color-gray-500); margin: var(--spacing-sm) 0 0 0;">metrics to rate</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+    <!-- Quick Actions -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Quick Actions</h3>
+      </div>
+      <div class="card-body">
+        <div class="button-group button-group-vertical">
+          <button class="button button-primary button-block" onclick="Router.navigate('pdf-generator')">
+            📄 Generate Weekly PDF
+          </button>
+          <button class="button button-primary button-block" onclick="Router.navigate('data-entry')">
+            📝 Enter Week's Data
+          </button>
+          <button class="button button-secondary button-block" onclick="Router.navigate('goals')">
+            🎯 Manage Goals
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Goals -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Your Goals</h3>
+      </div>
+      <div class="card-body" id="dashboard-goals-list">
+        <p class="text-muted">Loading goals...</p>
+      </div>
+    </div>
+  </div>
+</div>

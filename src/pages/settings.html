@@ -1,0 +1,110 @@
+<div data-page="settings" class="container py-lg mt-lg">
+  <h1>Settings & Data Management</h1>
+  <p class="text-muted">Manage your data, backup, and app configuration</p>
+
+  <!-- Storage Usage -->
+  <div class="card mb-lg">
+    <div class="card-header">
+      <h3 class="card-title">📊 Storage Usage</h3>
+    </div>
+    <div class="card-body">
+      <p>Your app data is stored locally on this device.</p>
+      <div class="progress" style="margin: var(--spacing-lg) 0;">
+        <div class="progress-bar" style="width: 25%"></div>
+      </div>
+      <p><strong>Used:</strong> <span id="storage-usage">0 bytes</span> / ~5 MB available</p>
+      <p class="text-muted text-small">Estimated capacity for 2+ years of tracking: ~500 KB</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+    <!-- Data Backup & Restore -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">💾 Backup & Restore</h3>
+      </div>
+      <div class="card-body">
+        <p>Export all your data as a JSON file for backup.</p>
+
+        <div class="button-group button-group-vertical">
+          <button class="button button-primary button-block" onclick="console.log('Backup data')">
+            📥 Backup All Data
+          </button>
+          <button class="button button-secondary button-block" onclick="console.log('Restore data')">
+            📤 Restore from Backup
+          </button>
+        </div>
+
+        <div class="alert alert-info mt-lg">
+          <span>💡 We recommend weekly backups. Keep your backup file in a safe location.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear Data -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">⚠️ Danger Zone</h3>
+      </div>
+      <div class="card-body">
+        <p>Permanently delete all your data. <strong>This cannot be undone.</strong></p>
+
+        <button class="button button-danger button-block" onclick="if(confirm('Are you sure? This will delete ALL your data permanently.')) { console.log('Clear data'); }">
+          🗑️ Clear All Data
+        </button>
+
+        <div class="alert alert-danger mt-lg">
+          <span>⚠️ This action is irreversible. Make sure you have a backup first!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Information -->
+  <div class="card mt-lg">
+    <div class="card-header">
+      <h3 class="card-title">ℹ️ App Information</h3>
+    </div>
+    <div class="card-body">
+      <table>
+        <tbody>
+          <tr>
+            <td><strong>App Name</strong></td>
+            <td>Personal Goal Tracker</td>
+          </tr>
+          <tr>
+            <td><strong>Version</strong></td>
+            <td>0.1.0</td>
+          </tr>
+          <tr>
+            <td><strong>Storage Type</strong></td>
+            <td>Browser localStorage (5-10 MB limit)</td>
+          </tr>
+          <tr>
+            <td><strong>Last Updated</strong></td>
+            <td id="last-update">2026-04-11</td>
+          </tr>
+          <tr>
+            <td><strong>Browser Support</strong></td>
+            <td>Chrome, Firefox, Safari, Edge (modern versions)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Help & Documentation -->
+  <div class="card mt-lg">
+    <div class="card-header">
+      <h3 class="card-title">📚 Help & Documentation</h3>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><a href="#" onclick="alert('See README.md'); return false;">📖 User Guide (README)</a></li>
+        <li><a href="#" onclick="alert('See AGENT.md'); return false;">🛠️ Developer Guide (AGENT.md)</a></li>
+        <li><a href="#" onclick="alert('See ROADMAP.md'); return false;">🗺️ Product Roadmap (ROADMAP.md)</a></li>
+        <li><a href="#" onclick="alert('See personal-goal-tracker-prd.md'); return false;">📋 Full Specifications (PRD)</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
