@@ -1380,7 +1380,7 @@ const App = (() => {
           previewHTML += '<h4 style="margin-bottom: var(--spacing-sm);">Habits</h4>';
           previewHTML += '<ul style="margin-bottom: var(--spacing-md); margin-left: var(--spacing-md);">';
           activeHabits.forEach(habit => {
-            previewHTML += `<li>${habit.name}</li>`;
+            previewHTML += `<li>${habit.title}</li>`;
           });
           previewHTML += '</ul>';
         }
@@ -1390,7 +1390,7 @@ const App = (() => {
           previewHTML += '<ul style="margin-left: var(--spacing-md);">';
           activeMetrics.forEach(metric => {
             const scale = metric.scale || 10;
-            previewHTML += `<li>${metric.name} (0-${scale} scale)</li>`;
+            previewHTML += `<li>${metric.title} (0-${scale} scale)</li>`;
           });
           previewHTML += '</ul>';
         }
@@ -2207,7 +2207,7 @@ const App = (() => {
       const nameTd = document.createElement('td');
       nameTd.style.padding = 'var(--spacing-sm)';
       nameTd.style.textAlign = 'left';
-      nameTd.textContent = habit.name;
+      nameTd.textContent = habit.title;
       tr.appendChild(nameTd);
 
       // Completion % cell
@@ -2298,7 +2298,7 @@ const App = (() => {
       const nameTd = document.createElement('td');
       nameTd.style.padding = 'var(--spacing-sm)';
       nameTd.style.textAlign = 'left';
-      nameTd.textContent = metric.name;
+      nameTd.textContent = metric.title;
       tr.appendChild(nameTd);
 
       // Average cell
@@ -2915,7 +2915,7 @@ const App = (() => {
         doc.text('Habits:', margin + 2, yPosition);
         yPosition += 4;
         activeHabits.forEach(habit => {
-          doc.text(`• ${habit.name}`, margin + 4, yPosition);
+          doc.text(`• ${habit.title}`, margin + 4, yPosition);
           yPosition += 3.5;
         });
         yPosition += 1;
@@ -2925,7 +2925,7 @@ const App = (() => {
         doc.text('Metrics:', margin + 2, yPosition);
         yPosition += 4;
         activeMetrics.forEach(metric => {
-          doc.text(`• ${metric.name} (0-${metric.scale || 10})`, margin + 4, yPosition);
+          doc.text(`• ${metric.title} (0-${metric.scale || 10})`, margin + 4, yPosition);
           yPosition += 3.5;
         });
         yPosition += 1;
@@ -2962,7 +2962,7 @@ const App = (() => {
       activeHabits.forEach(habit => {
         doc.setFont(undefined, 'normal');
         doc.setFontSize(8);
-        doc.text(habit.name.substring(0, 10), margin, yPosition);
+        doc.text(habit.title.substring(0, 10), margin, yPosition);
 
         // Checkboxes for each day (7 columns)
         days.forEach((day, index) => {
@@ -2986,7 +2986,7 @@ const App = (() => {
         doc.setFont(undefined, 'normal');
         doc.setFontSize(8);
         const scale = metric.scale || 10;
-        doc.text(`${metric.name.substring(0, 8)}(${scale})`, margin, yPosition);
+        doc.text(`${metric.title.substring(0, 8)}(${scale})`, margin, yPosition);
 
         // Value cells for each day
         days.forEach((day, index) => {
