@@ -7,16 +7,23 @@
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
         <h2>Habits</h2>
-        <button class="button button-primary button-sm" onclick="console.log('Create habit')">+ New Habit</button>
+        <button class="button button-primary button-sm" id="btn-new-habit">+ New Habit</button>
       </div>
 
       <!-- Habit Creation Form (hidden by default) -->
       <div class="card mb-lg" style="display: none;" id="habit-form-container">
         <div class="card-header">
-          <h3 class="card-title">Create New Habit</h3>
+          <h3 class="card-title" id="habit-form-title">Create New Habit</h3>
         </div>
         <form id="habit-form">
           <div class="card-body">
+            <!-- Error messages -->
+            <div id="habit-form-errors" style="display: none; margin-bottom: var(--spacing-md);">
+              <div class="alert alert-danger"></div>
+            </div>
+
+            <input type="hidden" name="id" id="habit-id">
+
             <div class="form-group">
               <label class="form-label form-label-required">Habit Title</label>
               <input type="text" class="form-input" name="title" required placeholder="e.g., Morning Exercise">
@@ -35,7 +42,7 @@
             </div>
           </div>
           <div class="card-footer">
-            <button type="button" class="button button-secondary" onclick="document.getElementById('habit-form-container').style.display='none'">Cancel</button>
+            <button type="button" class="button button-secondary" id="btn-cancel-habit">Cancel</button>
             <button type="submit" class="button button-primary">Save Habit</button>
           </div>
         </form>
@@ -51,16 +58,23 @@
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
         <h2>Metrics</h2>
-        <button class="button button-primary button-sm" onclick="console.log('Create metric')">+ New Metric</button>
+        <button class="button button-primary button-sm" id="btn-new-metric">+ New Metric</button>
       </div>
 
       <!-- Metric Creation Form (hidden by default) -->
       <div class="card mb-lg" style="display: none;" id="metric-form-container">
         <div class="card-header">
-          <h3 class="card-title">Create New Metric</h3>
+          <h3 class="card-title" id="metric-form-title">Create New Metric</h3>
         </div>
         <form id="metric-form">
           <div class="card-body">
+            <!-- Error messages -->
+            <div id="metric-form-errors" style="display: none; margin-bottom: var(--spacing-md);">
+              <div class="alert alert-danger"></div>
+            </div>
+
+            <input type="hidden" name="id" id="metric-id">
+
             <div class="form-group">
               <label class="form-label form-label-required">Metric Title</label>
               <input type="text" class="form-input" name="title" required placeholder="e.g., Energy Level">
@@ -79,7 +93,7 @@
             </div>
           </div>
           <div class="card-footer">
-            <button type="button" class="button button-secondary" onclick="document.getElementById('metric-form-container').style.display='none'">Cancel</button>
+            <button type="button" class="button button-secondary" id="btn-cancel-metric">Cancel</button>
             <button type="submit" class="button button-primary">Save Metric</button>
           </div>
         </form>
