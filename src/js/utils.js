@@ -319,6 +319,137 @@ const Utils = (() => {
     return total;
   }
 
+  /**
+   * Get date range for the last N days
+   * Returns {start_date, end_date} in YYYY-MM-DD format
+   */
+  function getDateRange(days) {
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    return {
+      start_date: formatDateISO(startDate),
+      end_date: formatDateISO(endDate)
+    };
+  }
+
+  /**
+   * Calculate habit completion rates
+   * Returns {daily_average, weekly_average, monthly_average, per_habit: {...}}
+   */
+  function calculateHabitCompletionRates(entries, habits, period) {
+    const periodStart = new Date(period.start_date);
+    const periodEnd = new Date(period.end_date);
+
+    // Filter entries within the period
+    const periodEntries = entries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= periodStart && entryDate <= periodEnd;
+    });
+
+    if (periodEntries.length === 0) {
+      return {
+        daily_average: 0,
+        weekly_average: 0,
+        monthly_average: 0,
+        per_habit: {}
+      };
+    }
+
+    // Calculate per-habit completion rates
+    const perHabit = {};
+    habits.forEach(habit => {
+      const habitEntries = periodEntries.filter(entry => {
+        const habitData = entry.habits && entry.habits[habit.id];
+        return habitData && habitData.completed;
+      });
+      const completionRate = periodEntries.length > 0
+        ? calculatePercentage(habitEntries.length, periodEntries.length)
+        : 0;
+      perHabit[habit.id] = {
+        name: habit.name,
+        completed_days: habitEntries.length,
+        total_days: periodEntries.length,
+        completion_rate: completionRate
+      };
+    });
+
+    // Calculate averages
+    const totalHabitCompletions = periodEntries.reduce((sum, entry) => {
+      const completedCount = habits.filter(h => entry.habits && entry.habits[h.id] && entry.habits[h.id].completed).length;
+      return sum + completedCount;
+    }, 0);
+
+    const dailyAverage = periodEntries.length > 0
+      ? calculatePercentage(totalHabitCompletions, periodEntries.length * habits.length)
+      : 0;
+
+    const weekCount = Math.ceil((periodEnd - periodStart) / (1000 * 60 * 60 * 24 * 7)) || 1;
+    const monthCount = Math.ceil((periodEnd - periodStart) / (1000 * 60 * 60 * 24 * 30)) || 1;
+
+    return {
+      daily_average: dailyAverage,
+      weekly_average: Math.round(dailyAverage),
+      monthly_average: Math.round(dailyAverage),
+      per_habit: perHabit
+    };
+  }
+
+  /**
+   * Calculate metric trends
+   * Returns {per_metric: {name, average, min, max, trend, values_count}}
+   */
+  function calculateMetricTrends(entries, metrics, period) {
+    const periodStart = new Date(period.start_date);
+    const periodEnd = new Date(period.end_date);
+
+    // Filter entries within the period
+    const periodEntries = entries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      return entryDate >= periodStart && entryDate <= periodEnd;
+    });
+
+    const perMetric = {};
+    metrics.forEach(metric => {
+      const values = periodEntries
+        .filter(entry => entry.metrics && entry.metrics[metric.id] !== undefined && entry.metrics[metric.id] !== null && entry.metrics[metric.id] !== '')
+        .map(entry => parseFloat(entry.metrics[metric.id]))
+        .filter(v => !isNaN(v));
+
+      if (values.length > 0) {
+        perMetric[metric.id] = {
+          name: metric.name,
+          average: Math.round(calculateAverage(values) * 100) / 100,
+          min: getMin(values),
+          max: getMax(values),
+          trend: detectTrendDirection(values),
+          values_count: values.length
+        };
+      }
+    });
+
+    return {
+      per_metric: perMetric
+    };
+  }
+
+  /**
+   * Detect trend direction from array of values
+   * Uses simple last vs previous value comparison
+   * Returns "up", "down", or "stable"
+   */
+  function detectTrendDirection(values) {
+    if (values.length < 2) return 'stable';
+
+    const recent = values[values.length - 1];
+    const previous = values[values.length - 2];
+
+    if (recent > previous) return 'up';
+    if (recent < previous) return 'down';
+    return 'stable';
+  }
+
   return {
     generateUUID,
     getCurrentQuarter,
@@ -352,7 +483,11 @@ const Utils = (() => {
     getMax,
     getTrendDirection,
     formatBytes,
-    getLocalStorageUsage
+    getLocalStorageUsage,
+    getDateRange,
+    calculateHabitCompletionRates,
+    calculateMetricTrends,
+    detectTrendDirection
   };
 })();
 
