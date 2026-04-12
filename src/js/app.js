@@ -14,6 +14,25 @@ const App = (() => {
     error: null
   };
 
+  // DOM element cache for frequently accessed elements (performance optimization)
+  const elementCache = {};
+  function getCachedElement(id) {
+    if (!elementCache[id]) {
+      elementCache[id] = document.getElementById(id);
+    }
+    return elementCache[id];
+  }
+
+  // Calculation cache to memoize expensive computations
+  const calcCache = {
+    quarterlyStats: null,
+    cachedQuarter: null,
+    clearCache() {
+      this.quarterlyStats = null;
+      this.cachedQuarter = null;
+    }
+  };
+
   /**
    * Initialize the application
    */
