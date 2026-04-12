@@ -1010,3 +1010,35 @@ footer {
     padding: var(--spacing-md);
   }
 }
+
+/* Sparkline Visualization */
+.sparkline-container {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  white-space: nowrap;
+}
+
+.sparkline-svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.sparkline-up {
+  color: #2ecc71;
+}
+
+.sparkline-down {
+  color: #e74c3c;
+}
+
+.sparkline-stable {
+  color: #95a5a6;
+}
+
+/* Dark mode support for sparklines */
+@media (prefers-color-scheme: dark) {
+  .sparkline-svg {
+    filter: brightness(1.1);
+  }
+}
