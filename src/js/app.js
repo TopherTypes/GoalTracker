@@ -2912,35 +2912,35 @@ const App = (() => {
 
       // Tracker section - Habits
       if (activeHabits.length > 0) {
-        doc.setFontSize(9);
+        doc.setFontSize(16);
         doc.setFont(undefined, 'bold');
         doc.text('Habits', margin, yPosition);
-        yPosition += 4;
+        yPosition += 6;
 
-        doc.setFontSize(8);
+        doc.setFontSize(14);
         doc.setFont(undefined, 'normal');
         activeHabits.forEach(habit => {
           // Checkbox and habit name
           doc.rect(margin, yPosition - 1.5, 3, 3); // Checkbox
           doc.text(habit.title, margin + 5, yPosition);
-          yPosition += 4;
+          yPosition += 5;
         });
         yPosition += 2;
       }
 
       // Tracker section - Metrics
       if (activeMetrics.length > 0) {
-        doc.setFontSize(9);
+        doc.setFontSize(16);
         doc.setFont(undefined, 'bold');
         doc.text('Metrics', margin, yPosition);
-        yPosition += 4;
+        yPosition += 6;
 
-        doc.setFontSize(8);
+        doc.setFontSize(14);
         doc.setFont(undefined, 'normal');
         activeMetrics.forEach(metric => {
           const scale = metric.scale || 10;
           doc.text(`${metric.title} (0-${scale}): _____`, margin, yPosition);
-          yPosition += 4;
+          yPosition += 5;
         });
         yPosition += 2;
       }
@@ -2953,7 +2953,7 @@ const App = (() => {
         yPosition += 4;
 
         // Add lines for note-taking (optimized for Kindle Scribe writing)
-        const lineSpacing = 5;
+        const lineSpacing = 10;
         const linesAvailable = Math.floor((pageHeight - margin - yPosition) / lineSpacing);
         doc.setDrawColor(200);
         doc.setFont(undefined, 'normal');
