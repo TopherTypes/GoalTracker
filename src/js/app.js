@@ -458,7 +458,7 @@ const App = (() => {
     const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnNewGoal) {
-      btnNewGoal.addEventListener('click', () => showGoalForm());
+      btnNewGoal.addEventListener('click', () => createNewGoal());
     }
 
     if (btnCancel) {
@@ -478,18 +478,27 @@ const App = (() => {
   }
 
   /**
+   * Create new goal (reset form and show)
+   */
+  function createNewGoal() {
+    const form = document.getElementById('goal-form');
+    const titleElement = document.getElementById('form-title');
+
+    form.reset();
+    document.getElementById('goal-id').value = '';
+    titleElement.textContent = 'Create New Goal';
+
+    showGoalForm();
+  }
+
+  /**
    * Show goal form
    */
   function showGoalForm() {
     const formContainer = document.getElementById('goal-form-container');
-    const form = document.getElementById('goal-form');
-    const titleElement = document.getElementById('form-title');
 
     if (formContainer) {
       UI.showModal('goal-form-container');
-      form.reset();
-      document.getElementById('goal-id').value = '';
-      titleElement.textContent = 'Create New Goal';
     }
   }
 
@@ -912,7 +921,7 @@ const App = (() => {
     const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnNewHabit) {
-      btnNewHabit.addEventListener('click', () => showHabitForm());
+      btnNewHabit.addEventListener('click', () => createNewHabit());
     }
 
     if (btnCancel) {
@@ -932,18 +941,27 @@ const App = (() => {
   }
 
   /**
+   * Create new habit (reset form and show)
+   */
+  function createNewHabit() {
+    const form = document.getElementById('habit-form');
+    const titleElement = document.getElementById('habit-form-title');
+
+    form.reset();
+    document.getElementById('habit-id').value = '';
+    titleElement.textContent = 'Create New Habit';
+
+    showHabitForm();
+  }
+
+  /**
    * Show habit form
    */
   function showHabitForm() {
     const formContainer = document.getElementById('habit-form-container');
-    const form = document.getElementById('habit-form');
-    const titleElement = document.getElementById('habit-form-title');
 
     if (formContainer) {
       UI.showModal('habit-form-container');
-      form.reset();
-      document.getElementById('habit-id').value = '';
-      titleElement.textContent = 'Create New Habit';
     }
   }
 
@@ -1090,7 +1108,7 @@ const App = (() => {
     const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnNewMetric) {
-      btnNewMetric.addEventListener('click', () => showMetricForm());
+      btnNewMetric.addEventListener('click', () => createNewMetric());
     }
 
     if (btnCancel) {
@@ -1110,18 +1128,27 @@ const App = (() => {
   }
 
   /**
+   * Create new metric (reset form and show)
+   */
+  function createNewMetric() {
+    const form = document.getElementById('metric-form');
+    const titleElement = document.getElementById('metric-form-title');
+
+    form.reset();
+    document.getElementById('metric-id').value = '';
+    titleElement.textContent = 'Create New Metric';
+
+    showMetricForm();
+  }
+
+  /**
    * Show metric form
    */
   function showMetricForm() {
     const formContainer = document.getElementById('metric-form-container');
-    const form = document.getElementById('metric-form');
-    const titleElement = document.getElementById('metric-form-title');
 
     if (formContainer) {
       UI.showModal('metric-form-container');
-      form.reset();
-      document.getElementById('metric-id').value = '';
-      titleElement.textContent = 'Create New Metric';
     }
   }
 
