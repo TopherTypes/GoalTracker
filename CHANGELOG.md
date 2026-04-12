@@ -10,7 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-04-12
 
 ### Added
-- **Phase 1.3: Habit & Metric Configuration**
+- **Phase 1.1: Data Model & Persistence** ✅ Complete
+  - Complete data model implementation for Goals, Milestones, Habits, Metrics, Daily Entries
+  - Full CRUD operations in `storage.js`
+  - Data validation functions with error handling
+  - localStorage persistence verified across page reloads
+  - Export/import functionality with merge and replace modes
+
+- **Phase 1.2: Goal Management** ✅ Complete
+  - Goal creation form with title, description, and status fields
+  - Goal list view with status indicators and progress bars
+  - Goal editing with field updates
+  - Goal archival and deletion
+  - Milestone creation, editing, and completion tracking
+  - Goal status workflow (active → embedding → paused → archived)
+
+- **Phase 1.3: Habit & Metric Configuration** ✅ Complete
   - Complete CRUD operations for habits and metrics
   - Form validation with error messages
   - Create, edit, and delete habits with one-off flag support
@@ -19,6 +34,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Dynamic list rendering with inline edit/delete buttons
   - One-off tracking indicator in lists
   - Full integration with localStorage persistence
+  - Quarterly filtering and status management
+
+- **Phase 1.4: Dashboard** ✅ Complete
+  - Active goals display with milestone progress indicators
+  - Habits and metrics overview and quick access
+  - Missing data warning system
+  - Color-coded progress bars for goal tracking
+  - Quick action buttons for generating PDFs and entering weekly data
+
+- **Phase 1.7: Navigation & UI** ✅ Complete
+  - Working SPA navigation between all 7 pages
+  - Hash-based routing system
+  - Consistent header and navigation bar
+  - Responsive layout (desktop-first design)
+  - Form validation messages and error handling
+  - Success/error notification system
+
+### In Progress
+- **Phase 1.5: Weekly Data Entry Form** (70% complete)
+  - UI structure and form layout implemented
+  - Week selection dropdown functional
+  - 7-day grid layout with checkboxes and number inputs
+  - Daily context notes field
+  - Previous entries listing UI
+  - Still needed: Save Week button handlers, validation logic, data persistence integration
+
+- **Phase 1.6: Weekly PDF Generation** (40% complete)
+  - PDF template layout designed
+  - 7-day grid structure with HTML template
+  - Columns for habits (checkbox style) and metrics (0-10 scale)
+  - Daily context note lines
+  - E-ink optimized CSS styling
+  - Still needed: jsPDF integration, actual PDF generation, data binding to active habits/metrics
 
 ## [0.1.0] - 2026-04-11
 
