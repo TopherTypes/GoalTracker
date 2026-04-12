@@ -431,6 +431,46 @@ const App = (() => {
   /**
    * Validate goal form
    */
+  /**
+   * Add real-time validation to a form field
+   */
+  function setupFieldValidation(fieldElement, validationFn) {
+    if (!fieldElement) return;
+
+    fieldElement.addEventListener('input', () => {
+      const error = validationFn(fieldElement.value);
+      const formGroup = fieldElement.parentElement;
+
+      formGroup.classList.remove('error', 'success');
+
+      if (error) {
+        formGroup.classList.add('error');
+        // Remove old error message if exists
+        const existingError = formGroup.querySelector('.form-error-text');
+        if (existingError) existingError.remove();
+        // Add new error message
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'form-error-text';
+        errorMsg.textContent = error;
+        formGroup.appendChild(errorMsg);
+      } else if (fieldElement.value.trim()) {
+        formGroup.classList.add('success');
+        // Remove error message
+        const existingError = formGroup.querySelector('.form-error-text');
+        if (existingError) existingError.remove();
+      }
+    });
+
+    // Clear validation on blur if field is empty
+    fieldElement.addEventListener('blur', () => {
+      if (!fieldElement.value.trim()) {
+        fieldElement.parentElement.classList.remove('error', 'success');
+        const existingError = fieldElement.parentElement.querySelector('.form-error-text');
+        if (existingError) existingError.remove();
+      }
+    });
+  }
+
   function validateGoalForm() {
     const form = document.getElementById('goal-form');
     const title = form.elements['title'].value.trim();
@@ -462,25 +502,55 @@ const App = (() => {
   }
 
   /**
-   * Show form errors
+   * Show form errors with visual field feedback
    */
   function showFormErrors(errors) {
     const errorContainer = document.getElementById('goal-form-errors');
     const errorAlert = errorContainer.querySelector('.alert');
+    const form = document.getElementById('goal-form');
 
     if (errors.length > 0) {
       errorAlert.innerHTML = errors.map(e => `<p>${e}</p>`).join('');
       errorContainer.style.display = 'block';
+
+      // Add visual feedback to fields with errors
+      if (form) {
+        const titleField = form.elements['title'];
+        const descField = form.elements['description'];
+        const quarterField = form.elements['quarter'];
+
+        // Apply error class to fields that have errors mentioned
+        const errorText = errors.join(' ').toLowerCase();
+        if (errorText.includes('title') && titleField) {
+          titleField.parentElement.classList.add('error');
+        }
+        if (errorText.includes('description') && descField) {
+          descField.parentElement.classList.add('error');
+        }
+        if (errorText.includes('quarter') && quarterField) {
+          quarterField.parentElement.classList.add('error');
+        }
+      }
     }
   }
 
   /**
-   * Hide form errors
+   * Hide form errors and remove visual feedback
    */
   function hideFormErrors() {
     const errorContainer = document.getElementById('goal-form-errors');
+    const form = document.getElementById('goal-form');
+
     if (errorContainer) {
       errorContainer.style.display = 'none';
+    }
+
+    // Remove error class from fields
+    if (form) {
+      form.querySelectorAll('.form-group').forEach(group => {
+        group.classList.remove('error');
+        group.classList.remove('success');
+      });
     }
   }
 
@@ -2250,18 +2320,35 @@ const App = (() => {
    * Handle backup data
    */
   function handleBackupData() {
-    const allData = Storage.exportAllData();
-    const filename = `goaltracker-backup-${Utils.formatDateISO(new Date())}.json`;
+    const btn = document.querySelector('#backup-data-btn');
+    const originalText = btn?.textContent;
 
-    downloadJSON(allData, filename);
-
-    if (UI.showToast) {
-      UI.showToast('Backup created successfully!', 'success');
-    } else {
-      alert('Backup created successfully!');
+    // Show loading state
+    if (btn) {
+      btn.classList.add('is-loading');
+      btn.disabled = true;
     }
 
-    console.log('Backup complete:', filename);
+    try {
+      const allData = Storage.exportAllData();
+      const filename = `goaltracker-backup-${Utils.formatDateISO(new Date())}.json`;
+
+      downloadJSON(allData, filename);
+
+      if (UI.showToast) {
+        UI.showToast('Backup created successfully!', 'success');
+      } else {
+        alert('Backup created successfully!');
+      }
+
+      console.log('Backup complete:', filename);
+    } finally {
+      // Remove loading state
+      if (btn) {
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
+      }
+    }
   }
 
   /**
@@ -2299,7 +2386,18 @@ const App = (() => {
       return;
     }
 
+    const btn = document.querySelector('#confirm-restore-btn');
+    const cancelBtn = document.querySelector('#cancel-restore-btn');
     const mode = document.querySelector('input[name="restore-mode"]:checked').value;
+
+    // Show loading state
+    if (btn) {
+      btn.classList.add('is-loading');
+      btn.disabled = true;
+    }
+    if (cancelBtn) {
+      cancelBtn.disabled = true;
+    }
 
     try {
       const success = Storage.importData(restoreFileData, mode);
@@ -2332,6 +2430,15 @@ const App = (() => {
       } else {
         alert('Error restoring data: ' + error.message);
       }
+    } finally {
+      // Remove loading state
+      if (btn) {
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
+      }
+      if (cancelBtn) {
+        cancelBtn.disabled = false;
+      }
     }
   }
 
@@ -2345,6 +2452,14 @@ const App = (() => {
 
     if (!confirm('FINAL WARNING: This will delete all goals, habits, metrics, entries, and reviews. Click OK to continue.')) {
       return;
+    }
+
+    const btn = document.querySelector('#clear-data-btn');
+
+    // Show loading state
+    if (btn) {
+      btn.classList.add('is-loading');
+      btn.disabled = true;
     }
 
     try {
@@ -2366,6 +2481,12 @@ const App = (() => {
         UI.showToast('Error clearing data: ' + error.message, 'danger');
       } else {
         alert('Error clearing data: ' + error.message);
+      }
+    } finally {
+      // Remove loading state
+      if (btn) {
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
       }
     }
   }
