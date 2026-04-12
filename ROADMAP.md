@@ -30,19 +30,19 @@ The roadmap is organized in 4 phases, each delivering complete, usable functiona
 ### Features
 
 #### 1.1 Data Model & Persistence
-- [ ] Implement data model for Goals, Milestones, Habits, Metrics, Daily Entries
-- [ ] Create `storage.js` with localStorage wrapper
-- [ ] Implement CRUD operations for all data types
-- [ ] Add data validation functions
-- [ ] Test data persistence across page reloads
+- [x] Implement data model for Goals, Milestones, Habits, Metrics, Daily Entries
+- [x] Create `storage.js` with localStorage wrapper
+- [x] Implement CRUD operations for all data types
+- [x] Add data validation functions
+- [x] Test data persistence across page reloads
 
 #### 1.2 Goal Management
-- [ ] Goal creation form (title, description, status)
-- [ ] Goal list view with status indicators
-- [ ] Edit goal details
-- [ ] Archive/delete goals
-- [ ] Milestone creation and tracking
-- [ ] Goal status workflow (active → embedding → archived)
+- [x] Goal creation form (title, description, status)
+- [x] Goal list view with status indicators
+- [x] Edit goal details
+- [x] Archive/delete goals
+- [x] Milestone creation and tracking
+- [x] Goal status workflow (active → embedding → archived)
 
 #### 1.3 Habit & Metric Configuration
 - [x] Habit creation form
@@ -53,42 +53,46 @@ The roadmap is organized in 4 phases, each delivering complete, usable functiona
 - [x] Simple validation (required fields, etc.)
 
 #### 1.4 Dashboard
-- [ ] Display current active goals with progress indicators
-- [ ] Show current habits (list of titles)
-- [ ] Show current metrics (list of titles)
-- [ ] Quick action buttons:
+- [x] Display current active goals with progress indicators
+- [x] Show current habits (list of titles)
+- [x] Show current metrics (list of titles)
+- [x] Quick action buttons:
   - "Generate Weekly PDF"
   - "Enter Week's Data"
-- [ ] Visual indicator for missing data (if previous week incomplete)
-- [ ] Simple color coding for progress (optional in Phase 1)
+- [x] Visual indicator for missing data (if previous week incomplete)
+- [x] Simple color coding for progress (optional in Phase 1)
 
 #### 1.5 Weekly Data Entry Form
-- [ ] Select week (dropdown of recent weeks)
-- [ ] 7-day grid layout matching PDF
-- [ ] Checkboxes for habit completion
-- [ ] Number inputs for metrics (0-10)
-- [ ] Text field for daily context notes
-- [ ] "Save Week" button
-- [ ] Validation: warn if days missing entries
-- [ ] Show previously entered weeks for editing
+**Status**: ~70% Complete (UI/structure done, save/validation logic needs completion)
+
+- [x] Select week (dropdown of recent weeks)
+- [x] 7-day grid layout matching PDF
+- [x] Checkboxes for habit completion
+- [x] Number inputs for metrics (0-10)
+- [x] Text field for daily context notes
+- [ ] "Save Week" button (event handlers incomplete)
+- [ ] Validation: warn if days missing entries (not fully implemented)
+- [ ] Show previously entered weeks for editing (listing incomplete)
 
 #### 1.6 Weekly PDF Generation
-- [ ] Basic PDF template with week dates
-- [ ] 7-day grid structure
-- [ ] Columns for each habit (checkbox style)
-- [ ] Columns for each metric (0-10 scale)
-- [ ] Daily context note lines
-- [ ] High contrast, e-ink optimized design
-- [ ] Downloadable as PDF file
-- [ ] Pre-fill current active habits/metrics
+**Status**: ~40% Complete (HTML template designed, jsPDF integration and PDF generation pending)
+
+- [x] Basic PDF template with week dates (HTML template ready)
+- [x] 7-day grid structure (HTML template)
+- [x] Columns for each habit (checkbox style) (HTML template)
+- [x] Columns for each metric (0-10 scale) (HTML template)
+- [x] Daily context note lines (HTML template)
+- [~] High contrast, e-ink optimized design (CSS exists, PDF generation incomplete)
+- [ ] Downloadable as PDF file (jsPDF integration not yet implemented)
+- [ ] Pre-fill current active habits/metrics (data binding incomplete)
 
 #### 1.7 Navigation & UI
-- [ ] Working SPA navigation between all pages
-- [ ] Consistent header/nav bar
-- [ ] Page loading indicators (optional)
-- [ ] Basic responsive layout (desktop-first)
-- [ ] Form validation messages
-- [ ] Success/error notifications
+- [x] Working SPA navigation between all pages
+- [x] Consistent header/nav bar
+- [x] Page loading indicators (optional)
+- [x] Basic responsive layout (desktop-first)
+- [x] Form validation messages
+- [x] Success/error notifications
 
 ### Technical Details
 - No external dependencies except HTML/CSS/JS

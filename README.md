@@ -70,6 +70,24 @@ For Claude Code developers, see [AGENT.md](./AGENT.md) for:
 - Testing and debugging
 - Code organization patterns
 
+## Current Status (v0.2.0)
+
+**Phase 1: Core MVP** - 85% Complete
+
+| Feature | Status |
+|---------|--------|
+| Data Model & Persistence | ✅ Complete |
+| Goal Management | ✅ Complete |
+| Habit & Metric Configuration | ✅ Complete |
+| Dashboard | ✅ Complete |
+| Navigation & UI | ✅ Complete |
+| Weekly Data Entry Form | 🟡 70% (UI done, handlers pending) |
+| Weekly PDF Generation | 🟡 40% (template done, jsPDF pending) |
+
+**Phases 2-4**: Not started
+
+See [ROADMAP.md](./ROADMAP.md) for detailed implementation status and [CHANGELOG.md](./CHANGELOG.md) for what's been completed.
+
 ## Roadmap
 
 See [ROADMAP.md](./ROADMAP.md) for the implementation plan with four phases:
