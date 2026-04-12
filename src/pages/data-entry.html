@@ -22,7 +22,7 @@
     </div>
     <div class="card-body">
       <div class="form-group">
-        <label class="form-label">Which week are you entering data for?</label>
+        <label class="form-label" for="week-selector">Which week are you entering data for?</label>
         <select class="form-select" id="week-selector" name="week">
           <option value="">-- Select a week --</option>
           <option value="current">Current week (Mon - Sun)</option>
@@ -33,11 +33,11 @@
       <div id="custom-date-range" style="display: none;">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
           <div class="form-group">
-            <label class="form-label">Start Date</label>
+            <label class="form-label" for="custom-start-date">Start Date</label>
             <input type="date" class="form-input" id="custom-start-date" name="start_date">
           </div>
           <div class="form-group">
-            <label class="form-label">End Date</label>
+            <label class="form-label" for="custom-end-date">End Date</label>
             <input type="date" class="form-input" id="custom-end-date" name="end_date">
           </div>
         </div>
@@ -59,9 +59,9 @@
 
         <!-- Context notes section -->
         <div class="form-group mt-lg">
-          <h4>Weekly Notes</h4>
+          <label class="form-label" for="week-notes" style="display: block; font-weight: 600; margin-bottom: var(--spacing-sm);">Weekly Notes</label>
           <p class="text-muted">Any observations about this week?</p>
-          <textarea class="form-textarea" name="week_notes" placeholder="e.g., 'Missed Monday exercise due to illness'"></textarea>
+          <textarea class="form-textarea" id="week-notes" name="week_notes" placeholder="e.g., 'Missed Monday exercise due to illness'"></textarea>
         </div>
       </div>
       <div class="card-footer">

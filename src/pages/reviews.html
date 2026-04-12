@@ -34,7 +34,7 @@
         </div>
 
         <div class="form-group mt-lg">
-          <label class="form-label">Select Export Type:</label>
+          <label class="form-label" for="export-type">Select Export Type:</label>
           <select class="form-select" id="export-type">
             <option value="monthly">Monthly Export (Last 30 days)</option>
             <option value="quarterly">Quarterly Export (Full quarter)</option>
@@ -57,13 +57,13 @@
       <div class="card-body">
         <form id="import-review-form">
           <div class="form-group">
-            <label class="form-label form-label-required">Review Summary</label>
-            <textarea class="form-textarea" name="summary" required placeholder="Paste Claude's review summary here..."></textarea>
+            <label class="form-label form-label-required" for="review-summary">Review Summary</label>
+            <textarea class="form-textarea" id="review-summary" name="summary" required placeholder="Paste Claude's review summary here..."></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Review Type</label>
-            <select class="form-select" name="review_type" required>
+            <label class="form-label" for="review-type">Review Type</label>
+            <select class="form-select" id="review-type" name="review_type" required>
               <option value="">-- Select --</option>
               <option value="monthly">Monthly Review</option>
               <option value="quarterly">Quarterly Review</option>
@@ -71,8 +71,8 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Your Update Notes (optional)</label>
-            <textarea class="form-textarea" name="updates" placeholder="Any changes you're making based on this review..."></textarea>
+            <label class="form-label" for="review-notes">Your Update Notes (optional)</label>
+            <textarea class="form-textarea" id="review-notes" name="updates" placeholder="Any changes you're making based on this review..."></textarea>
           </div>
 
           <button type="submit" class="button button-success button-block">💾 Save Review Summary</button>

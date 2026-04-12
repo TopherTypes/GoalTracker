@@ -36,18 +36,18 @@
         <input type="hidden" name="id" id="goal-id">
 
         <div class="form-group">
-          <label class="form-label form-label-required">Goal Title</label>
-          <input type="text" class="form-input" name="title" required placeholder="e.g., Learn JavaScript">
+          <label class="form-label form-label-required" for="goal-title">Goal Title</label>
+          <input type="text" class="form-input" id="goal-title" name="title" required placeholder="e.g., Learn JavaScript">
         </div>
 
         <div class="form-group">
-          <label class="form-label form-label-required">Description (Why)</label>
-          <textarea class="form-textarea" name="description" required placeholder="Why is this goal important to you?"></textarea>
+          <label class="form-label form-label-required" for="goal-description">Description (Why)</label>
+          <textarea class="form-textarea" id="goal-description" name="description" required placeholder="Why is this goal important to you?"></textarea>
         </div>
 
         <div class="form-group">
-          <label class="form-label form-label-required">Target Quarter</label>
-          <select class="form-select" name="quarter" required>
+          <label class="form-label form-label-required" for="goal-quarter">Target Quarter</label>
+          <select class="form-select" id="goal-quarter" name="quarter" required>
             <option value="">-- Select Quarter --</option>
             <option value="Q1 2026">Q1 2026</option>
             <option value="Q2 2026">Q2 2026</option>
@@ -57,8 +57,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label form-label-required">Status</label>
-          <select class="form-select" name="status" required>
+          <label class="form-label form-label-required" for="goal-status">Status</label>
+          <select class="form-select" id="goal-status" name="status" required>
             <option value="active">Active</option>
             <option value="embedding">Embedding</option>
             <option value="paused">Paused</option>
@@ -84,18 +84,18 @@
         <input type="hidden" name="id" id="milestone-id">
 
         <div class="form-group">
-          <label class="form-label form-label-required">Milestone Title</label>
-          <input type="text" class="form-input" name="title" required placeholder="e.g., Complete first project">
+          <label class="form-label form-label-required" for="milestone-title">Milestone Title</label>
+          <input type="text" class="form-input" id="milestone-title" name="title" required placeholder="e.g., Complete first project">
         </div>
 
         <div class="form-group">
-          <label class="form-label">Target Date</label>
-          <input type="date" class="form-input" name="target_date">
+          <label class="form-label" for="milestone-target-date">Target Date</label>
+          <input type="date" class="form-input" id="milestone-target-date" name="target_date">
         </div>
 
         <div class="form-group">
-          <label class="form-label form-label-required">Status</label>
-          <select class="form-select" name="status" required>
+          <label class="form-label form-label-required" for="milestone-status">Status</label>
+          <select class="form-select" id="milestone-status" name="status" required>
             <option value="pending">Pending</option>
             <option value="in_progress">In Progress</option>
             <option value="completed">Completed</option>

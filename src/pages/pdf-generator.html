@@ -24,26 +24,26 @@
       <div class="card-body">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
           <div class="form-group">
-            <label class="form-label">Week Starting Date</label>
+            <label class="form-label" for="week-start-date">Week Starting Date</label>
             <input type="date" class="form-input" id="week-start-date" name="week_start">
             <p class="form-help-text">Leave blank to use current week</p>
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Include in PDF:</label>
+          <fieldset class="form-group">
+            <legend class="form-label">Include in PDF:</legend>
             <label class="form-checkbox">
-              <input type="checkbox" name="include_habits" checked>
+              <input type="checkbox" id="include-habits" name="include_habits" checked>
               <span>Habits</span>
             </label>
             <label class="form-checkbox">
-              <input type="checkbox" name="include_metrics" checked>
+              <input type="checkbox" id="include-metrics" name="include_metrics" checked>
               <span>Metrics</span>
             </label>
             <label class="form-checkbox">
-              <input type="checkbox" name="include_notes" checked>
+              <input type="checkbox" id="include-notes" name="include_notes" checked>
               <span>Notes section</span>
             </label>
-          </div>
+          </fieldset>
         </div>
 
         <div class="alert alert-info">
