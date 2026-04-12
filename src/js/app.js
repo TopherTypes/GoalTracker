@@ -72,6 +72,18 @@ const App = (() => {
         Router.navigate(route);
       });
     });
+
+    // Setup export data button
+    const exportBtn = document.querySelector('#export-data-btn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', handleExportData);
+    }
+
+    // Setup import review form
+    const importForm = document.querySelector('#import-review-form');
+    if (importForm) {
+      importForm.addEventListener('submit', handleImportReview);
+    }
   }
 
   /**
@@ -1583,8 +1595,9 @@ const App = (() => {
       if (reviews.length > 0) {
         reviewsList.innerHTML = reviews.map(review => `
           <div class="card" style="margin-bottom: var(--spacing-md);">
-            <div class="card-header">
-              <h4 class="card-title">${review.type === 'monthly' ? 'Monthly' : 'Quarterly'} Review - ${Utils.formatDateReadable(review.date)}</h4>
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h4 class="card-title" style="margin: 0;">${review.type === 'monthly' ? 'Monthly' : 'Quarterly'} Review - ${Utils.formatDateReadable(review.date)}</h4>
+              <button class="delete-review-btn" data-review-date="${review.date}" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--color-danger, #d32f2f); padding: 0;" title="Delete review">×</button>
             </div>
             <div class="card-body">
               <p>${review.summary_text}</p>
@@ -1592,10 +1605,159 @@ const App = (() => {
             </div>
           </div>
         `).join('');
+
+        // Add event listeners to delete buttons
+        document.querySelectorAll('.delete-review-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const reviewDate = btn.getAttribute('data-review-date');
+            handleDeleteReview(reviewDate);
+          });
+        });
       } else {
         reviewsList.innerHTML = '<p style="color: var(--color-gray-500);">No reviews yet.</p>';
       }
     }
+  }
+
+  /**
+   * Handle data export (monthly, quarterly, or all)
+   */
+  function handleExportData() {
+    const exportType = document.querySelector('#export-type').value;
+    const today = new Date();
+
+    // Determine period based on export type
+    let period, currentQuarter;
+    if (exportType === 'monthly') {
+      period = Utils.getDateRange(30);
+    } else if (exportType === 'quarterly') {
+      currentQuarter = Utils.getCurrentQuarter();
+      const quarterStart = Utils.getQuarterStart(currentQuarter);
+      const quarterEnd = Utils.getQuarterEnd(currentQuarter);
+      period = {
+        start_date: Utils.formatDateISO(quarterStart),
+        end_date: Utils.formatDateISO(quarterEnd)
+      };
+    } else {
+      // All data
+      period = { start_date: '1900-01-01', end_date: Utils.formatDateISO(today) };
+    }
+
+    // Load all necessary data
+    const goals = Storage.loadGoals();
+    const habits = Storage.loadHabits();
+    const metrics = Storage.loadMetrics();
+    const dailyEntries = Storage.loadDailyEntries();
+
+    // Filter entries by period
+    const periodEntries = dailyEntries.filter(entry => {
+      const entryDate = new Date(entry.date);
+      const periodStart = new Date(period.start_date);
+      const periodEnd = new Date(period.end_date);
+      return entryDate >= periodStart && entryDate <= periodEnd;
+    });
+
+    // Calculate statistics
+    const habitStats = Utils.calculateHabitCompletionRates(periodEntries, habits, period);
+    const metricStats = Utils.calculateMetricTrends(periodEntries, metrics, period);
+
+    // Build export JSON
+    const exportData = {
+      export_type: exportType,
+      export_date: new Date().toISOString(),
+      period: period,
+      current_goals: goals,
+      current_habits: habits,
+      current_metrics: metrics,
+      daily_entries: periodEntries,
+      stats: {
+        habit_completion_rates: habitStats,
+        metric_trends: metricStats
+      }
+    };
+
+    // Generate filename
+    const dateString = Utils.formatDateISO(today);
+    const filename = `goaltracker-export-${exportType}-${dateString}.json`;
+
+    // Trigger download
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    console.log('Export complete:', filename);
+  }
+
+  /**
+   * Handle review form submission
+   */
+  function handleImportReview(event) {
+    event.preventDefault();
+
+    const form = document.querySelector('#import-review-form');
+    const summary = document.querySelector('textarea[name="summary"]').value.trim();
+    const reviewType = document.querySelector('select[name="review_type"]').value;
+    const updates = document.querySelector('textarea[name="updates"]').value.trim();
+
+    // Validation
+    if (!summary || !reviewType) {
+      console.error('Form validation failed: missing required fields');
+      return;
+    }
+
+    // Create review object
+    const today = new Date();
+    const review = {
+      date: Utils.formatDateISO(today),
+      type: reviewType,
+      summary_text: summary,
+      updates_made: updates || null,
+      created_at: today.toISOString()
+    };
+
+    // Save review
+    Storage.saveReviewSummary(review);
+
+    // Clear form
+    form.reset();
+
+    // Re-render reviews
+    renderReviewsPage();
+
+    // Show success message
+    if (UI.showToast) {
+      UI.showToast('Review saved successfully!', 'success');
+    } else {
+      alert('Review saved successfully!');
+    }
+
+    console.log('Review saved:', review);
+  }
+
+  /**
+   * Handle delete review
+   */
+  function handleDeleteReview(reviewDate) {
+    if (!confirm('Are you sure you want to delete this review?')) {
+      return;
+    }
+
+    Storage.deleteReviewSummary(reviewDate);
+    renderReviewsPage();
+
+    if (UI.showToast) {
+      UI.showToast('Review deleted', 'info');
+    }
+
+    console.log('Review deleted:', reviewDate);
   }
 
   /**
