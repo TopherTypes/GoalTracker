@@ -21,99 +21,105 @@
     </div>
   </div>
 
-  <!-- Goal Creation Form (hidden by default) -->
-  <div class="card mb-xl" style="display: none;" id="goal-form-container">
-    <div class="card-header">
-      <h3 class="card-title" id="form-title">Create New Goal</h3>
+  <!-- Goal Creation Form Modal -->
+  <div class="modal" id="goal-form-container">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="form-title">Create New Goal</h3>
+        <button type="button" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="goal-form">
+        <div class="modal-body">
+          <!-- Error messages -->
+          <div id="goal-form-errors" style="display: none; margin-bottom: var(--spacing-md);">
+            <div class="alert alert-danger"></div>
+          </div>
+
+          <input type="hidden" name="id" id="goal-id">
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="goal-title">Goal Title</label>
+            <input type="text" class="form-input" id="goal-title" name="title" required placeholder="e.g., Learn JavaScript">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="goal-description">Description (Why)</label>
+            <textarea class="form-textarea" id="goal-description" name="description" required placeholder="Why is this goal important to you?"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="goal-quarter">Target Quarter</label>
+            <select class="form-select" id="goal-quarter" name="quarter" required>
+              <option value="">-- Select Quarter --</option>
+              <option value="Q1 2026">Q1 2026</option>
+              <option value="Q2 2026">Q2 2026</option>
+              <option value="Q3 2026">Q3 2026</option>
+              <option value="Q4 2026">Q4 2026</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="goal-status">Status</label>
+            <select class="form-select" id="goal-status" name="status" required>
+              <option value="active">Active</option>
+              <option value="embedding">Embedding</option>
+              <option value="paused">Paused</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="button button-secondary" id="btn-cancel-goal">Cancel</button>
+          <button type="submit" class="button button-primary" id="btn-save-goal">Save Goal</button>
+        </div>
+      </form>
     </div>
-    <form id="goal-form">
-      <div class="card-body">
-        <!-- Error messages -->
-        <div id="goal-form-errors" style="display: none; margin-bottom: var(--spacing-md);">
-          <div class="alert alert-danger"></div>
-        </div>
-
-        <input type="hidden" name="id" id="goal-id">
-
-        <div class="form-group">
-          <label class="form-label form-label-required" for="goal-title">Goal Title</label>
-          <input type="text" class="form-input" id="goal-title" name="title" required placeholder="e.g., Learn JavaScript">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label form-label-required" for="goal-description">Description (Why)</label>
-          <textarea class="form-textarea" id="goal-description" name="description" required placeholder="Why is this goal important to you?"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label form-label-required" for="goal-quarter">Target Quarter</label>
-          <select class="form-select" id="goal-quarter" name="quarter" required>
-            <option value="">-- Select Quarter --</option>
-            <option value="Q1 2026">Q1 2026</option>
-            <option value="Q2 2026">Q2 2026</option>
-            <option value="Q3 2026">Q3 2026</option>
-            <option value="Q4 2026">Q4 2026</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label form-label-required" for="goal-status">Status</label>
-          <select class="form-select" id="goal-status" name="status" required>
-            <option value="active">Active</option>
-            <option value="embedding">Embedding</option>
-            <option value="paused">Paused</option>
-            <option value="archived">Archived</option>
-          </select>
-        </div>
-      </div>
-      <div class="card-footer">
-        <button type="button" class="button button-secondary" id="btn-cancel-goal">Cancel</button>
-        <button type="submit" class="button button-primary" id="btn-save-goal">Save Goal</button>
-      </div>
-    </form>
   </div>
 
-  <!-- Milestone Management (shown when editing a goal) -->
-  <div class="card mb-xl" style="display: none;" id="milestone-form-container">
-    <div class="card-header">
-      <h3 class="card-title">Milestones for <span id="milestone-goal-title"></span></h3>
-    </div>
-    <form id="milestone-form">
-      <div class="card-body">
-        <input type="hidden" name="goal-id" id="milestone-goal-id">
-        <input type="hidden" name="id" id="milestone-id">
-
-        <div class="form-group">
-          <label class="form-label form-label-required" for="milestone-title">Milestone Title</label>
-          <input type="text" class="form-input" id="milestone-title" name="title" required placeholder="e.g., Complete first project">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="milestone-target-date">Target Date</label>
-          <input type="date" class="form-input" id="milestone-target-date" name="target_date">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label form-label-required" for="milestone-status">Status</label>
-          <select class="form-select" id="milestone-status" name="status" required>
-            <option value="pending">Pending</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
-        </div>
+  <!-- Milestone Management Modal -->
+  <div class="modal" id="milestone-form-container">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Milestones for <span id="milestone-goal-title"></span></h3>
+        <button type="button" class="modal-close" aria-label="Close">&times;</button>
       </div>
-      <div class="card-footer">
-        <button type="button" class="button button-secondary" id="btn-cancel-milestone">Cancel</button>
-        <button type="submit" class="button button-primary" id="btn-save-milestone">Save Milestone</button>
-      </div>
-    </form>
+      <form id="milestone-form">
+        <div class="modal-body">
+          <input type="hidden" name="goal-id" id="milestone-goal-id">
+          <input type="hidden" name="id" id="milestone-id">
 
-    <!-- Milestones List -->
-    <div class="card-body" style="border-top: 1px solid var(--color-gray-200);">
-      <h4 style="margin-bottom: var(--spacing-md);">Current Milestones</h4>
-      <div id="milestones-list">
-        <p class="text-muted">No milestones yet. Add one above.</p>
-      </div>
+          <div class="form-group">
+            <label class="form-label form-label-required" for="milestone-title">Milestone Title</label>
+            <input type="text" class="form-input" id="milestone-title" name="title" required placeholder="e.g., Complete first project">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="milestone-target-date">Target Date</label>
+            <input type="date" class="form-input" id="milestone-target-date" name="target_date">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="milestone-status">Status</label>
+            <select class="form-select" id="milestone-status" name="status" required>
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <!-- Milestones List -->
+          <div style="margin-top: var(--spacing-lg); border-top: 1px solid var(--color-gray-300); padding-top: var(--spacing-lg);">
+            <h4 style="margin-bottom: var(--spacing-md);">Current Milestones</h4>
+            <div id="milestones-list">
+              <p class="text-muted">No milestones yet. Add one above.</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="button button-secondary" id="btn-cancel-milestone">Cancel</button>
+          <button type="submit" class="button button-primary" id="btn-save-milestone">Save Milestone</button>
+        </div>
+      </form>
     </div>
   </div>
 
