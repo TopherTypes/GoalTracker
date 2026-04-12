@@ -16,6 +16,18 @@
     </div>
   </div>
 
+  <!-- Data Validation Status -->
+  <div class="card mb-lg" id="validation-status-card">
+    <div class="card-header">
+      <h3 class="card-title">✅ Data Validation Status</h3>
+    </div>
+    <div class="card-body">
+      <div id="validation-status-container">
+        <p class="text-muted">Loading validation status...</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Storage Usage -->
   <div class="card mb-lg">
     <div class="card-header">
@@ -57,12 +69,36 @@
         <p>Export all your data as a JSON file for backup.</p>
 
         <div class="button-group button-group-vertical">
-          <button class="button button-primary button-block" onclick="console.log('Backup data')">
+          <button class="button button-primary button-block" id="backup-data-btn">
             📥 Backup All Data
           </button>
-          <button class="button button-secondary button-block" onclick="console.log('Restore data')">
+          <button class="button button-secondary button-block" id="restore-data-btn">
             📤 Restore from Backup
           </button>
+        </div>
+
+        <!-- Hidden file input for restore -->
+        <input type="file" id="restore-file-input" accept=".json" style="display: none;">
+
+        <!-- Restore options modal (hidden by default) -->
+        <div id="restore-modal" style="display: none; margin-top: var(--spacing-lg); padding: var(--spacing-lg); background: var(--color-bg-secondary); border-radius: var(--border-radius);">
+          <h4>Restore Options</h4>
+          <div class="form-group">
+            <label class="form-radio">
+              <input type="radio" name="restore-mode" value="merge" checked>
+              <span>Merge with existing data</span>
+            </label>
+            <p class="form-help-text">Add restored data to your existing data. Duplicates may occur.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-radio">
+              <input type="radio" name="restore-mode" value="replace">
+              <span>Replace all data</span>
+            </label>
+            <p class="form-help-text">Delete current data and replace with backup. Cannot be undone!</p>
+          </div>
+          <button class="button button-primary button-sm" id="confirm-restore-btn">✅ Confirm Restore</button>
+          <button class="button button-secondary button-sm" id="cancel-restore-btn">❌ Cancel</button>
         </div>
 
         <div class="alert alert-info mt-lg">
@@ -79,7 +115,7 @@
       <div class="card-body">
         <p>Permanently delete all your data. <strong>This cannot be undone.</strong></p>
 
-        <button class="button button-danger button-block" onclick="if(confirm('Are you sure? This will delete ALL your data permanently.')) { console.log('Clear data'); }">
+        <button class="button button-danger button-block" id="clear-data-btn">
           🗑️ Clear All Data
         </button>
 

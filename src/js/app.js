@@ -85,6 +85,39 @@ const App = (() => {
     if (importForm) {
       importForm.addEventListener('submit', handleImportReview);
     }
+
+    // Setup backup/restore/clear buttons
+    const backupBtn = document.querySelector('#backup-data-btn');
+    if (backupBtn) {
+      backupBtn.addEventListener('click', handleBackupData);
+    }
+
+    const restoreBtn = document.querySelector('#restore-data-btn');
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', () => document.getElementById('restore-file-input').click());
+    }
+
+    const restoreFileInput = document.querySelector('#restore-file-input');
+    if (restoreFileInput) {
+      restoreFileInput.addEventListener('change', handleRestoreFileSelected);
+    }
+
+    const confirmRestoreBtn = document.querySelector('#confirm-restore-btn');
+    if (confirmRestoreBtn) {
+      confirmRestoreBtn.addEventListener('click', handleConfirmRestore);
+    }
+
+    const cancelRestoreBtn = document.querySelector('#cancel-restore-btn');
+    if (cancelRestoreBtn) {
+      cancelRestoreBtn.addEventListener('click', () => {
+        document.getElementById('restore-modal').style.display = 'none';
+      });
+    }
+
+    const clearDataBtn = document.querySelector('#clear-data-btn');
+    if (clearDataBtn) {
+      clearDataBtn.addEventListener('click', handleClearData);
+    }
   }
 
   /**
@@ -1589,6 +1622,17 @@ const App = (() => {
    * Render reviews page
    */
   function renderReviewsPage() {
+    // Setup export type change listener to show validation warnings
+    const exportTypeSelect = document.getElementById('export-type');
+    if (exportTypeSelect) {
+      exportTypeSelect.addEventListener('change', (e) => {
+        displayValidationWarnings(e.target.value);
+      });
+
+      // Show warnings for default export type
+      displayValidationWarnings(exportTypeSelect.value);
+    }
+
     const reviews = Storage.loadReviewSummaries();
     const reviewsList = document.querySelector('#reviews-list');
 
@@ -1776,6 +1820,20 @@ const App = (() => {
   function renderSettingsPage() {
     const usage = Storage.getStorageUsage();
     UI.setText('#storage-usage', Utils.formatBytes(usage));
+
+    // Render validation status
+    renderValidationStatus();
+
+    // Setup export type change listener
+    const exportTypeSelect = document.getElementById('export-type');
+    if (exportTypeSelect) {
+      exportTypeSelect.addEventListener('change', (e) => {
+        displayValidationWarnings(e.target.value);
+      });
+
+      // Show warnings for default export type
+      displayValidationWarnings(exportTypeSelect.value);
+    }
   }
 
   /**
@@ -2127,6 +2185,252 @@ const App = (() => {
     URL.revokeObjectURL(url);
 
     console.log('Analytics export complete:', filename);
+  }
+
+  /**
+   * Handle backup data
+   */
+  function handleBackupData() {
+    const allData = Storage.exportAllData();
+    const filename = `goaltracker-backup-${Utils.formatDateISO(new Date())}.json`;
+
+    downloadJSON(allData, filename);
+
+    if (UI.showToast) {
+      UI.showToast('Backup created successfully!', 'success');
+    } else {
+      alert('Backup created successfully!');
+    }
+
+    console.log('Backup complete:', filename);
+  }
+
+  /**
+   * Handle restore file selected
+   */
+  let restoreFileData = null;
+
+  function handleRestoreFileSelected(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        restoreFileData = JSON.parse(e.target.result);
+        document.getElementById('restore-modal').style.display = 'block';
+      } catch (error) {
+        console.error('Error parsing restore file:', error);
+        if (UI.showToast) {
+          UI.showToast('Invalid backup file. Please select a valid JSON file.', 'danger');
+        } else {
+          alert('Invalid backup file. Please select a valid JSON file.');
+        }
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /**
+   * Handle confirm restore
+   */
+  function handleConfirmRestore() {
+    if (!restoreFileData) {
+      alert('No restore data loaded');
+      return;
+    }
+
+    const mode = document.querySelector('input[name="restore-mode"]:checked').value;
+
+    try {
+      const success = Storage.importData(restoreFileData, mode);
+
+      if (success) {
+        document.getElementById('restore-modal').style.display = 'none';
+        restoreFileData = null;
+
+        if (UI.showToast) {
+          UI.showToast(`Data restored successfully using ${mode} mode!`, 'success');
+        } else {
+          alert(`Data restored successfully using ${mode} mode!`);
+        }
+
+        // Reload the page to reflect changes
+        setTimeout(() => {
+          location.reload();
+        }, 1000);
+      } else {
+        if (UI.showToast) {
+          UI.showToast('Error restoring data. Please try again.', 'danger');
+        } else {
+          alert('Error restoring data. Please try again.');
+        }
+      }
+    } catch (error) {
+      console.error('Error restoring data:', error);
+      if (UI.showToast) {
+        UI.showToast('Error restoring data: ' + error.message, 'danger');
+      } else {
+        alert('Error restoring data: ' + error.message);
+      }
+    }
+  }
+
+  /**
+   * Handle clear all data
+   */
+  function handleClearData() {
+    if (!confirm('Are you absolutely sure? This will permanently delete ALL your data. This cannot be undone!')) {
+      return;
+    }
+
+    if (!confirm('FINAL WARNING: This will delete all goals, habits, metrics, entries, and reviews. Click OK to continue.')) {
+      return;
+    }
+
+    try {
+      Storage.clearAll();
+
+      if (UI.showToast) {
+        UI.showToast('All data cleared. Reloading...', 'warning');
+      } else {
+        alert('All data cleared. Reloading...');
+      }
+
+      // Reload the page
+      setTimeout(() => {
+        location.reload();
+      }, 1000);
+    } catch (error) {
+      console.error('Error clearing data:', error);
+      if (UI.showToast) {
+        UI.showToast('Error clearing data: ' + error.message, 'danger');
+      } else {
+        alert('Error clearing data: ' + error.message);
+      }
+    }
+  }
+
+  /**
+   * Validate export data and return warnings
+   */
+  function validateExportData(exportType) {
+    const warnings = [];
+
+    // Load data
+    const goals = Storage.loadGoals();
+    const habits = Storage.loadHabits();
+    const metrics = Storage.loadMetrics();
+    const entries = Storage.loadDailyEntries();
+    const reviews = Storage.loadReviewSummaries();
+
+    // Check for empty data
+    if (goals.length === 0) {
+      warnings.push({ level: 'warning', message: 'No goals defined. Add goals before exporting.' });
+    }
+
+    if (habits.length === 0 && metrics.length === 0) {
+      warnings.push({ level: 'warning', message: 'No habits or metrics tracked. Add trackers to collect data.' });
+    }
+
+    // Check entry completion
+    if (entries.length === 0) {
+      warnings.push({ level: 'error', message: 'No data entries yet. Start tracking before exporting.' });
+    } else {
+      const completionRate = (entries.length / 90) * 100;
+      if (completionRate < 50) {
+        warnings.push({
+          level: 'warning',
+          message: `Low data entry rate (${Math.round(completionRate)}%). Consider completing more days of tracking.`
+        });
+      }
+    }
+
+    // Check for goals without target dates
+    const goalsWithoutDates = goals.filter(g => g.milestones && g.milestones.some(m => !m.target_date));
+    if (goalsWithoutDates.length > 0) {
+      warnings.push({
+        level: 'info',
+        message: `${goalsWithoutDates.length} goal(s) have milestones without target dates.`
+      });
+    }
+
+    return warnings;
+  }
+
+  /**
+   * Display validation warnings
+   */
+  function displayValidationWarnings(exportType) {
+    const validationSection = document.getElementById('export-validation-section');
+    const container = document.getElementById('validation-warnings-container');
+
+    if (!validationSection || !container) return;
+
+    const warnings = validateExportData(exportType);
+
+    if (warnings.length === 0) {
+      validationSection.style.display = 'none';
+      return;
+    }
+
+    validationSection.style.display = 'block';
+    container.innerHTML = warnings.map(w => {
+      let bgColor, icon, textColor;
+
+      switch (w.level) {
+        case 'error':
+          bgColor = 'rgba(239, 68, 68, 0.1)';
+          textColor = 'var(--color-danger)';
+          icon = '❌';
+          break;
+        case 'warning':
+          bgColor = 'rgba(245, 158, 11, 0.1)';
+          textColor = 'var(--color-warning)';
+          icon = '⚠️';
+          break;
+        case 'info':
+          bgColor = 'rgba(59, 130, 246, 0.1)';
+          textColor = 'var(--color-info)';
+          icon = 'ℹ️';
+          break;
+        default:
+          bgColor = 'rgba(107, 114, 128, 0.1)';
+          textColor = 'var(--color-muted)';
+          icon = '📝';
+      }
+
+      return `
+        <div style="background: ${bgColor}; border-left: 4px solid ${textColor}; padding: var(--spacing-md); margin-bottom: var(--spacing-md); border-radius: 4px; color: ${textColor};">
+          <span style="margin-right: 8px;">${icon}</span>${w.message}
+        </div>
+      `;
+    }).join('');
+  }
+
+  /**
+   * Render data validation status in settings
+   */
+  function renderValidationStatus() {
+    const container = document.getElementById('validation-status-container');
+    if (!container) return;
+
+    const goals = Storage.loadGoals();
+    const habits = Storage.loadHabits();
+    const metrics = Storage.loadMetrics();
+    const entries = Storage.loadDailyEntries();
+
+    const completionRate = entries.length > 0 ? (entries.length / 90) * 100 : 0;
+    let statusHTML = '<ul style="list-style: none; padding: 0; margin: 0;">';
+
+    statusHTML += `<li style="padding: var(--spacing-sm) 0;">✅ <strong>${goals.length}</strong> goal(s) defined</li>`;
+    statusHTML += `<li style="padding: var(--spacing-sm) 0;">✅ <strong>${habits.length + metrics.length}</strong> tracker(s) active</li>`;
+    statusHTML += `<li style="padding: var(--spacing-sm) 0;">✅ <strong>${entries.length}</strong> data entries (${Math.round(completionRate)}% completion)</li>`;
+    statusHTML += `<li style="padding: var(--spacing-sm) 0;">✅ <strong>${Storage.loadReviewSummaries().length}</strong> review(s) saved</li>`;
+
+    statusHTML += '</ul>';
+
+    container.innerHTML = statusHTML;
   }
 
   /**
