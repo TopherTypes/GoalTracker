@@ -144,7 +144,14 @@ const App = (() => {
     const cancelRestoreBtn = document.querySelector('#cancel-restore-btn');
     if (cancelRestoreBtn) {
       cancelRestoreBtn.addEventListener('click', () => {
-        document.getElementById('restore-modal').style.display = 'none';
+        UI.hideModal('restore-modal');
+      });
+    }
+
+    const restoreModalClose = document.querySelector('#restore-modal .modal-close');
+    if (restoreModalClose) {
+      restoreModalClose.addEventListener('click', () => {
+        UI.hideModal('restore-modal');
       });
     }
 
@@ -152,6 +159,56 @@ const App = (() => {
     if (clearDataBtn) {
       clearDataBtn.addEventListener('click', handleClearData);
     }
+
+    // Setup keyboard accessibility for modals
+    setupModalKeyboardAccessibility();
+  }
+
+  /**
+   * Setup keyboard accessibility for modals
+   */
+  function setupModalKeyboardAccessibility() {
+    // Escape key handler to close open modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const openModals = [
+          'goal-form-container',
+          'milestone-form-container',
+          'habit-form-container',
+          'metric-form-container',
+          'restore-modal'
+        ];
+
+        for (const modalId of openModals) {
+          const modal = document.getElementById(modalId);
+          if (modal && modal.classList.contains('open')) {
+            UI.hideModal(modalId);
+            break;
+          }
+        }
+      }
+    });
+
+    // Click-outside handler to close modals
+    const modalIds = [
+      'goal-form-container',
+      'milestone-form-container',
+      'habit-form-container',
+      'metric-form-container',
+      'restore-modal'
+    ];
+
+    modalIds.forEach(modalId => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          // Only close if clicking on the modal backdrop itself (not the content)
+          if (e.target === modal) {
+            UI.hideModal(modalId);
+          }
+        });
+      }
+    });
   }
 
   /**
@@ -398,6 +455,7 @@ const App = (() => {
     const form = document.getElementById('goal-form');
     const btnNewGoal = document.getElementById('btn-new-goal');
     const btnCancel = document.getElementById('btn-cancel-goal');
+    const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnNewGoal) {
       btnNewGoal.addEventListener('click', () => showGoalForm());
@@ -405,6 +463,10 @@ const App = (() => {
 
     if (btnCancel) {
       btnCancel.addEventListener('click', () => hideGoalForm());
+    }
+
+    if (modalClose) {
+      modalClose.addEventListener('click', () => hideGoalForm());
     }
 
     if (form) {
@@ -424,7 +486,7 @@ const App = (() => {
     const titleElement = document.getElementById('form-title');
 
     if (formContainer) {
-      formContainer.style.display = 'block';
+      UI.showModal('goal-form-container');
       form.reset();
       document.getElementById('goal-id').value = '';
       titleElement.textContent = 'Create New Goal';
@@ -437,7 +499,7 @@ const App = (() => {
   function hideGoalForm() {
     const formContainer = document.getElementById('goal-form-container');
     if (formContainer) {
-      formContainer.style.display = 'none';
+      UI.hideModal('goal-form-container');
       document.getElementById('goal-form').reset();
       hideFormErrors();
     }
@@ -663,7 +725,7 @@ const App = (() => {
     const form = document.getElementById('milestone-form');
 
     if (formContainer) {
-      formContainer.style.display = 'block';
+      UI.showModal('milestone-form-container');
       document.getElementById('milestone-goal-id').value = goalId;
       document.getElementById('milestone-goal-title').textContent = goal.title;
       document.getElementById('milestone-id').value = '';
@@ -679,7 +741,7 @@ const App = (() => {
   function hideMilestoneForm() {
     const formContainer = document.getElementById('milestone-form-container');
     if (formContainer) {
-      formContainer.style.display = 'none';
+      UI.hideModal('milestone-form-container');
       document.getElementById('milestone-form').reset();
     }
   }
@@ -813,11 +875,18 @@ const App = (() => {
    */
   function setupMilestoneFormListeners(goalId) {
     const form = document.getElementById('milestone-form');
+    const formContainer = document.getElementById('milestone-form-container');
     const btnCancel = document.getElementById('btn-cancel-milestone');
+    const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnCancel) {
       btnCancel.removeEventListener('click', hideMilestoneFormHandler);
       btnCancel.addEventListener('click', hideMilestoneFormHandler);
+    }
+
+    if (modalClose) {
+      modalClose.removeEventListener('click', hideMilestoneFormHandler);
+      modalClose.addEventListener('click', hideMilestoneFormHandler);
     }
 
     if (form) {
@@ -837,8 +906,10 @@ const App = (() => {
    */
   function setupHabitFormListeners() {
     const form = document.getElementById('habit-form');
+    const formContainer = document.getElementById('habit-form-container');
     const btnNewHabit = document.getElementById('btn-new-habit');
     const btnCancel = document.getElementById('btn-cancel-habit');
+    const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnNewHabit) {
       btnNewHabit.addEventListener('click', () => showHabitForm());
@@ -846,6 +917,10 @@ const App = (() => {
 
     if (btnCancel) {
       btnCancel.addEventListener('click', () => hideHabitForm());
+    }
+
+    if (modalClose) {
+      modalClose.addEventListener('click', () => hideHabitForm());
     }
 
     if (form) {
@@ -865,7 +940,7 @@ const App = (() => {
     const titleElement = document.getElementById('habit-form-title');
 
     if (formContainer) {
-      formContainer.style.display = 'block';
+      UI.showModal('habit-form-container');
       form.reset();
       document.getElementById('habit-id').value = '';
       titleElement.textContent = 'Create New Habit';
@@ -878,7 +953,7 @@ const App = (() => {
   function hideHabitForm() {
     const formContainer = document.getElementById('habit-form-container');
     if (formContainer) {
-      formContainer.style.display = 'none';
+      UI.hideModal('habit-form-container');
       document.getElementById('habit-form').reset();
       hideHabitFormErrors();
     }
@@ -1009,8 +1084,10 @@ const App = (() => {
    */
   function setupMetricFormListeners() {
     const form = document.getElementById('metric-form');
+    const formContainer = document.getElementById('metric-form-container');
     const btnNewMetric = document.getElementById('btn-new-metric');
     const btnCancel = document.getElementById('btn-cancel-metric');
+    const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
 
     if (btnNewMetric) {
       btnNewMetric.addEventListener('click', () => showMetricForm());
@@ -1018,6 +1095,10 @@ const App = (() => {
 
     if (btnCancel) {
       btnCancel.addEventListener('click', () => hideMetricForm());
+    }
+
+    if (modalClose) {
+      modalClose.addEventListener('click', () => hideMetricForm());
     }
 
     if (form) {
@@ -1037,7 +1118,7 @@ const App = (() => {
     const titleElement = document.getElementById('metric-form-title');
 
     if (formContainer) {
-      formContainer.style.display = 'block';
+      UI.showModal('metric-form-container');
       form.reset();
       document.getElementById('metric-id').value = '';
       titleElement.textContent = 'Create New Metric';
@@ -1050,7 +1131,7 @@ const App = (() => {
   function hideMetricForm() {
     const formContainer = document.getElementById('metric-form-container');
     if (formContainer) {
-      formContainer.style.display = 'none';
+      UI.hideModal('metric-form-container');
       document.getElementById('metric-form').reset();
       hideMetricFormErrors();
     }
@@ -2478,7 +2559,7 @@ const App = (() => {
     reader.onload = (e) => {
       try {
         restoreFileData = JSON.parse(e.target.result);
-        document.getElementById('restore-modal').style.display = 'block';
+        UI.showModal('restore-modal');
       } catch (error) {
         console.error('Error parsing restore file:', error);
         if (UI.showToast) {
@@ -2517,7 +2598,7 @@ const App = (() => {
       const success = Storage.importData(restoreFileData, mode);
 
       if (success) {
-        document.getElementById('restore-modal').style.display = 'none';
+        UI.hideModal('restore-modal');
         restoreFileData = null;
 
         if (UI.showToast) {
