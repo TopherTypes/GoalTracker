@@ -56,6 +56,7 @@ const App = (() => {
     Router.register('pdf-generator', loadPdfGeneratorPage);
     Router.register('data-entry', loadDataEntryPage);
     Router.register('reviews', loadReviewsPage);
+    Router.register('analytics', loadAnalyticsPage);
     Router.register('settings', loadSettingsPage);
   }
 
@@ -1775,6 +1776,357 @@ const App = (() => {
   function renderSettingsPage() {
     const usage = Storage.getStorageUsage();
     UI.setText('#storage-usage', Utils.formatBytes(usage));
+  }
+
+  /**
+   * Load analytics page
+   */
+  function loadAnalyticsPage() {
+    console.log('Loading analytics page...');
+    UI.showPage('analytics');
+    renderAnalyticsDashboard();
+  }
+
+  /**
+   * Render analytics dashboard
+   */
+  function renderAnalyticsDashboard() {
+    const quarterSelector = document.getElementById('quarter-selector');
+    const currentQuarter = Utils.getCurrentQuarter();
+
+    // Populate quarter selector
+    const quarters = getAvailableQuarters();
+    quarterSelector.innerHTML = quarters.map(q =>
+      `<option value="${q}" ${q === currentQuarter ? 'selected' : ''}>${q}</option>`
+    ).join('');
+
+    // Setup quarter selector change listener
+    quarterSelector.removeEventListener('change', handleQuarterChange);
+    quarterSelector.addEventListener('change', handleQuarterChange);
+
+    // Render initial dashboard with current quarter
+    updateAnalyticsDashboard(currentQuarter);
+  }
+
+  /**
+   * Get available quarters from data
+   */
+  function getAvailableQuarters() {
+    const goals = Storage.loadGoals();
+    const quarters = new Set();
+
+    goals.forEach(g => {
+      if (g.quarter) quarters.add(g.quarter);
+    });
+
+    const sorted = Array.from(quarters).sort().reverse();
+    return sorted.length > 0 ? sorted : [Utils.getCurrentQuarter()];
+  }
+
+  /**
+   * Handle quarter selector change
+   */
+  function handleQuarterChange(event) {
+    const selectedQuarter = event.target.value;
+    updateAnalyticsDashboard(selectedQuarter);
+  }
+
+  /**
+   * Update analytics dashboard with quarter data
+   */
+  function updateAnalyticsDashboard(quarter) {
+    // Load data for selected quarter
+    const goals = Storage.getGoalsForQuarterWithStatus(quarter, ['active', 'embedding', 'paused', 'archived']);
+    const habits = Storage.getHabitsForQuarter(quarter, true);
+    const metrics = Storage.getMetricsForQuarter(quarter, true);
+    const entries = Storage.getEntriesForQuarter(quarter);
+
+    // Calculate statistics
+    const stats = Utils.calculateQuarterlyStats(entries, goals, habits, metrics, quarter);
+    const goalProgress = Utils.calculateGoalProgress(goals, entries);
+
+    // Update summary cards
+    document.getElementById('completion-rate').textContent = `${stats.entry_completion_rate}%`;
+    document.getElementById('completion-days').textContent = stats.total_entries;
+    document.getElementById('habit-completion').textContent = `${stats.habit_stats.daily_average || 0}%`;
+    document.getElementById('metrics-count').textContent = Object.keys(stats.metric_stats.per_metric || {}).length;
+
+    // Update habits table
+    renderHabitsTable(habits, entries, stats.habit_stats.per_habit);
+
+    // Update metrics table
+    renderMetricsTable(metrics, entries, stats.metric_stats.per_metric);
+
+    // Update goals progress
+    renderGoalsProgress(goalProgress);
+
+    // Try to render comparison
+    renderQuarterComparison(quarter);
+
+    // Wire up export buttons
+    wireExportButtons(quarter);
+  }
+
+  /**
+   * Render habits performance table
+   */
+  function renderHabitsTable(habits, entries, habitStats) {
+    const tbody = document.getElementById('habits-table-body');
+    const noHabitsMsg = document.getElementById('no-habits-message');
+
+    if (habits.length === 0) {
+      tbody.innerHTML = '';
+      noHabitsMsg.style.display = 'block';
+      return;
+    }
+
+    noHabitsMsg.style.display = 'none';
+
+    tbody.innerHTML = habits.map(habit => {
+      const stats = habitStats[habit.id];
+      const completion = stats ? stats.completion_rate : 0;
+      const streaks = Utils.calculateStreaks(entries, habit.id);
+      const completionColor = completion >= 80 ? 'var(--color-success)' : completion >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
+      const trendIcon = getTrendIcon(Utils.detectMetricTrend(entries, habit.id).direction);
+
+      return `
+        <tr style="border-bottom: 1px solid var(--color-border);">
+          <td style="padding: var(--spacing-sm); text-align: left;">${habit.name}</td>
+          <td style="padding: var(--spacing-sm); text-align: center; color: ${completionColor}; font-weight: 600;">${completion}%</td>
+          <td style="padding: var(--spacing-sm); text-align: center; font-size: 0.9rem;">
+            <span style="color: var(--color-info);">${streaks.current_streak}</span>/<span style="color: var(--color-muted);">${streaks.longest_streak}</span>
+          </td>
+          <td style="padding: var(--spacing-sm); text-align: center; font-size: 1.2rem;">${trendIcon}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /**
+   * Render metrics trends table
+   */
+  function renderMetricsTable(metrics, entries, metricStats) {
+    const tbody = document.getElementById('metrics-table-body');
+    const noMetricsMsg = document.getElementById('no-metrics-message');
+
+    if (metrics.length === 0) {
+      tbody.innerHTML = '';
+      noMetricsMsg.style.display = 'block';
+      return;
+    }
+
+    noMetricsMsg.style.display = 'none';
+
+    tbody.innerHTML = metrics.map(metric => {
+      const stats = metricStats[metric.id];
+      const average = stats ? stats.average : 'N/A';
+      const min = stats ? stats.min : 'N/A';
+      const max = stats ? stats.max : 'N/A';
+      const trend = stats ? stats.trend : 'stable';
+      const trendIcon = getTrendIcon(trend);
+
+      return `
+        <tr style="border-bottom: 1px solid var(--color-border);">
+          <td style="padding: var(--spacing-sm); text-align: left;">${metric.name}</td>
+          <td style="padding: var(--spacing-sm); text-align: center; font-weight: 600;">${average}</td>
+          <td style="padding: var(--spacing-sm); text-align: center; font-size: 0.9rem;">${min} - ${max}</td>
+          <td style="padding: var(--spacing-sm); text-align: center; font-size: 1.2rem;">${trendIcon}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /**
+   * Render goals progress cards
+   */
+  function renderGoalsProgress(goalProgress) {
+    const container = document.getElementById('goals-progress-container');
+    const noGoalsMsg = document.getElementById('no-goals-message');
+
+    const goalsArray = Object.values(goalProgress);
+
+    if (goalsArray.length === 0) {
+      container.innerHTML = '';
+      noGoalsMsg.style.display = 'block';
+      return;
+    }
+
+    noGoalsMsg.style.display = 'none';
+
+    container.innerHTML = goalsArray.map(goal => {
+      const progressColor = goal.progress_percentage >= 80 ? 'var(--color-success)' : goal.progress_percentage >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
+
+      return `
+        <div style="margin-bottom: var(--spacing-lg); padding: var(--spacing-md); background: var(--color-bg-secondary); border-radius: var(--border-radius); border-left: 4px solid ${progressColor};">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+            <div>
+              <h4 style="margin: 0; font-weight: 600;">${goal.name}</h4>
+              <p style="margin: var(--spacing-xs) 0 0; font-size: 0.85rem; color: var(--color-muted);">${goal.status}</p>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 1.5rem; font-weight: bold; color: ${progressColor};">${goal.progress_percentage}%</div>
+            </div>
+          </div>
+          <div style="background: var(--color-border); height: 8px; border-radius: 4px; overflow: hidden;">
+            <div style="background: ${progressColor}; height: 100%; width: ${goal.progress_percentage}%;"></div>
+          </div>
+          <p style="margin: var(--spacing-md) 0 0; font-size: 0.85rem; color: var(--color-muted);">
+            ${goal.completed_milestones} of ${goal.total_milestones} milestones completed
+          </p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /**
+   * Render quarter-over-quarter comparison
+   */
+  function renderQuarterComparison(quarter) {
+    const comparisonSection = document.getElementById('comparison-section');
+    const tbody = document.getElementById('comparison-table-body');
+
+    // Get previous quarter
+    const [q, year] = quarter.split('-');
+    const currentQ = parseInt(q.substring(1));
+    let prevQ, prevYear;
+
+    if (currentQ === 1) {
+      prevQ = 4;
+      prevYear = parseInt(year) - 1;
+    } else {
+      prevQ = currentQ - 1;
+      prevYear = parseInt(year);
+    }
+
+    const previousQuarter = `Q${prevQ}-${prevYear}`;
+
+    // Try to load previous quarter data
+    const prevGoals = Storage.getGoalsForQuarterWithStatus(previousQuarter, ['active', 'embedding', 'paused', 'archived']);
+    const prevHabits = Storage.getHabitsForQuarter(previousQuarter, true);
+    const prevMetrics = Storage.getMetricsForQuarter(previousQuarter, true);
+    const prevEntries = Storage.getEntriesForQuarter(previousQuarter);
+
+    if (prevEntries.length === 0) {
+      comparisonSection.style.display = 'none';
+      return;
+    }
+
+    comparisonSection.style.display = 'block';
+
+    // Calculate comparison stats
+    const currentStats = Utils.calculateQuarterlyStats(Storage.getEntriesForQuarter(quarter), Storage.getGoalsForQuarterWithStatus(quarter, ['active', 'embedding', 'paused', 'archived']), Storage.getHabitsForQuarter(quarter, true), Storage.getMetricsForQuarter(quarter, true), quarter);
+    const previousStats = Utils.calculateQuarterlyStats(prevEntries, prevGoals, prevHabits, prevMetrics, previousQuarter);
+
+    const comparison = {
+      'Entry Completion': {
+        previous: previousStats.entry_completion_rate,
+        current: currentStats.entry_completion_rate
+      },
+      'Habit Completion': {
+        previous: previousStats.habit_stats.daily_average || 0,
+        current: currentStats.habit_stats.daily_average || 0
+      }
+    };
+
+    tbody.innerHTML = Object.entries(comparison).map(([metric, values]) => {
+      const change = values.current - values.previous;
+      const changePercent = values.previous > 0 ? ((change / values.previous) * 100).toFixed(0) : 0;
+      const changeColor = change > 0 ? 'var(--color-success)' : change < 0 ? 'var(--color-danger)' : 'var(--color-muted)';
+      const changeIcon = change > 0 ? '↑' : change < 0 ? '↓' : '→';
+
+      return `
+        <tr style="border-bottom: 1px solid var(--color-border);">
+          <td style="padding: var(--spacing-sm); text-align: left; font-weight: 500;">${metric}</td>
+          <td style="padding: var(--spacing-sm); text-align: center;">${values.previous}%</td>
+          <td style="padding: var(--spacing-sm); text-align: center; font-weight: 600;">${values.current}%</td>
+          <td style="padding: var(--spacing-sm); text-align: center; color: ${changeColor}; font-weight: 600;">
+            ${changeIcon} ${changePercent}%
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /**
+   * Get trend icon
+   */
+  function getTrendIcon(direction) {
+    switch(direction) {
+      case 'up': return '📈';
+      case 'down': return '📉';
+      case 'stable': return '➡️';
+      default: return '➡️';
+    }
+  }
+
+  /**
+   * Wire up export buttons
+   */
+  function wireExportButtons(quarter) {
+    const exportAnalyticsBtn = document.getElementById('export-analytics-btn');
+    const exportComparisonBtn = document.getElementById('export-comparison-btn');
+
+    exportAnalyticsBtn.removeEventListener('click', () => {});
+    exportAnalyticsBtn.addEventListener('click', () => handleExportAnalytics(quarter));
+
+    if (document.getElementById('comparison-section').style.display !== 'none') {
+      exportComparisonBtn.style.display = 'block';
+      exportComparisonBtn.removeEventListener('click', () => {});
+      exportComparisonBtn.addEventListener('click', () => handleExportComparison(quarter));
+    } else {
+      exportComparisonBtn.style.display = 'none';
+    }
+  }
+
+  /**
+   * Handle analytics export
+   */
+  function handleExportAnalytics(quarter) {
+    const goals = Storage.getGoalsForQuarterWithStatus(quarter, ['active', 'embedding', 'paused', 'archived']);
+    const habits = Storage.getHabitsForQuarter(quarter, true);
+    const metrics = Storage.getMetricsForQuarter(quarter, true);
+    const entries = Storage.getEntriesForQuarter(quarter);
+
+    const stats = Utils.calculateQuarterlyStats(entries, goals, habits, metrics, quarter);
+    const goalProgress = Utils.calculateGoalProgress(goals, entries);
+
+    const exportData = {
+      export_type: 'analytics',
+      export_date: new Date().toISOString(),
+      quarter: quarter,
+      statistics: stats,
+      goal_progress: goalProgress
+    };
+
+    downloadJSON(exportData, `goaltracker-analytics-${quarter}-${Utils.formatDateISO(new Date())}.json`);
+  }
+
+  /**
+   * Handle comparison export
+   */
+  function handleExportComparison(quarter) {
+    const analyticsData = Storage.exportQuarterlyData(quarter);
+    analyticsData.export_type = 'quarterly-detailed';
+
+    downloadJSON(analyticsData, `goaltracker-export-${quarter}-detailed-${Utils.formatDateISO(new Date())}.json`);
+  }
+
+  /**
+   * Download JSON file helper
+   */
+  function downloadJSON(data, filename) {
+    const dataStr = JSON.stringify(data, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    console.log('Analytics export complete:', filename);
   }
 
   /**
