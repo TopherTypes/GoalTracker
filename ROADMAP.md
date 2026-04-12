@@ -13,11 +13,11 @@ The roadmap is organized in 4 phases, each delivering complete, usable functiona
 
 ---
 
-## Phase 1: Core MVP ✨
+## Phase 1: Core MVP ✨ - COMPLETE
 
 **Goal**: Deliver a working goal and habit tracker with localStorage persistence.
 
-**Duration**: 2-3 weeks
+**Duration**: 2-3 weeks (Completed)
 
 **Acceptance Criteria**:
 - Users can create, edit, delete goals with milestones
@@ -63,28 +63,28 @@ The roadmap is organized in 4 phases, each delivering complete, usable functiona
 - [x] Simple color coding for progress (optional in Phase 1)
 
 #### 1.5 Weekly Data Entry Form
-**Status**: ~70% Complete (UI/structure done, save/validation logic needs completion)
+**Status**: ✅ 100% Complete
 
 - [x] Select week (dropdown of recent weeks)
 - [x] 7-day grid layout matching PDF
 - [x] Checkboxes for habit completion
 - [x] Number inputs for metrics (0-10)
 - [x] Text field for daily context notes
-- [ ] "Save Week" button (event handlers incomplete)
-- [ ] Validation: warn if days missing entries (not fully implemented)
-- [ ] Show previously entered weeks for editing (listing incomplete)
+- [x] "Save Week" button with full event handler (form submit listener at app.js:1151-1157)
+- [x] Validation: warns if no week selected, no data entered, or metric out of range (app.js:1409-1449)
+- [x] Show previously entered weeks for editing (renderPreviousEntriesList at app.js:1349-1386)
 
 #### 1.6 Weekly PDF Generation
-**Status**: ~40% Complete (HTML template designed, jsPDF integration and PDF generation pending)
+**Status**: ✅ 100% Complete
 
 - [x] Basic PDF template with week dates (HTML template ready)
 - [x] 7-day grid structure (HTML template)
 - [x] Columns for each habit (checkbox style) (HTML template)
 - [x] Columns for each metric (0-10 scale) (HTML template)
 - [x] Daily context note lines (HTML template)
-- [~] High contrast, e-ink optimized design (CSS exists, PDF generation incomplete)
-- [ ] Downloadable as PDF file (jsPDF integration not yet implemented)
-- [ ] Pre-fill current active habits/metrics (data binding incomplete)
+- [x] High contrast, e-ink optimized design (CSS exists, PDF generation complete with jsPDF)
+- [x] Downloadable as PDF file (jsPDF integration complete at app.js:1618-1801, saves with doc.save())
+- [x] Pre-fill current active habits/metrics (active trackers preview at app.js:1073-1101, PDF generation populates habits/metrics at app.js:1648-1705)
 
 #### 1.7 Navigation & UI
 - [x] Working SPA navigation between all pages
