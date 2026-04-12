@@ -161,15 +161,21 @@
 
       header.app-header .header-content {
         flex-direction: row;
+        gap: var(--spacing-md);
       }
 
       header h1 {
         font-size: var(--font-size-xl);
         flex: 1;
+        margin: 0;
+      }
+
+      .menu-button {
+        flex-shrink: 0;
       }
 
       nav.app-nav {
-        padding: var(--spacing-md) var(--spacing-lg);
+        padding: 0;
         max-height: 0;
         overflow: hidden;
         opacity: 0;
@@ -177,21 +183,31 @@
         border-bottom: none;
       }
 
+      @media (prefers-color-scheme: dark), .dark {
+        nav.app-nav {
+          background-color: var(--color-gray-200);
+        }
+      }
+
       nav.app-nav.active {
         max-height: 500px;
         opacity: 1;
         border-bottom: 1px solid var(--color-gray-200);
+        overflow-y: auto;
+        padding: var(--spacing-md) var(--spacing-lg);
       }
 
       nav.app-nav ul {
         flex-direction: column;
         gap: 0;
+        max-width: 100%;
       }
 
       nav.app-nav a {
         display: block;
         padding: var(--spacing-md) 0;
         border-bottom: 1px solid var(--color-gray-100);
+        border-left: none;
       }
 
       nav.app-nav a:last-child {
@@ -200,6 +216,30 @@
 
       #notification-container {
         max-width: calc(100vw - var(--spacing-lg) * 2);
+        right: var(--spacing-md);
+      }
+    }
+
+    @media (max-width: 480px) {
+      header.app-header {
+        padding: var(--spacing-sm);
+      }
+
+      header.app-header .header-content {
+        gap: var(--spacing-sm);
+      }
+
+      header h1 {
+        font-size: var(--font-size-lg);
+      }
+
+      .menu-button {
+        width: 40px;
+        height: 40px;
+      }
+
+      nav.app-nav {
+        padding: var(--spacing-md);
       }
     }
   </style>
