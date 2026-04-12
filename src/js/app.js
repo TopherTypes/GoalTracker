@@ -145,7 +145,7 @@ const App = (() => {
               <p>${goal.description}</p>
               <p><strong>Status:</strong> <span class="badge badge-${goal.status}">${goal.status}</span></p>
               <p><strong>Created:</strong> ${Utils.formatDateReadable(goal.created_date)}</p>
-              ${goal.milestones.length > 0 ? `
+              ${goal.milestones && goal.milestones.length > 0 ? `
                 <h4>Milestones:</h4>
                 <ul>
                   ${goal.milestones.map(m => `
@@ -155,14 +155,199 @@ const App = (() => {
               ` : ''}
             </div>
             <div class="card-footer">
-              <button class="button button-secondary button-sm">Edit</button>
-              <button class="button button-danger button-sm">Delete</button>
+              <button class="button button-secondary button-sm" onclick="App.editGoal('${goal.id}')">Edit</button>
+              <button class="button button-danger button-sm" onclick="App.deleteGoal('${goal.id}')">Delete</button>
             </div>
           </div>
         `).join('');
       } else {
         goalsList.innerHTML = '<p style="color: var(--color-gray-500);">No goals created yet.</p>';
       }
+    }
+
+    // Wire up form event listeners
+    setupGoalFormListeners();
+  }
+
+  /**
+   * Setup goal form event listeners
+   */
+  function setupGoalFormListeners() {
+    const formContainer = document.getElementById('goal-form-container');
+    const form = document.getElementById('goal-form');
+    const btnNewGoal = document.getElementById('btn-new-goal');
+    const btnCancel = document.getElementById('btn-cancel-goal');
+
+    if (btnNewGoal) {
+      btnNewGoal.addEventListener('click', () => showGoalForm());
+    }
+
+    if (btnCancel) {
+      btnCancel.addEventListener('click', () => hideGoalForm());
+    }
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSaveGoal();
+      });
+    }
+  }
+
+  /**
+   * Show goal form
+   */
+  function showGoalForm() {
+    const formContainer = document.getElementById('goal-form-container');
+    const form = document.getElementById('goal-form');
+    const titleElement = document.getElementById('form-title');
+
+    if (formContainer) {
+      formContainer.style.display = 'block';
+      form.reset();
+      document.getElementById('goal-id').value = '';
+      titleElement.textContent = 'Create New Goal';
+    }
+  }
+
+  /**
+   * Hide goal form
+   */
+  function hideGoalForm() {
+    const formContainer = document.getElementById('goal-form-container');
+    if (formContainer) {
+      formContainer.style.display = 'none';
+      document.getElementById('goal-form').reset();
+      hideFormErrors();
+    }
+  }
+
+  /**
+   * Validate goal form
+   */
+  function validateGoalForm() {
+    const form = document.getElementById('goal-form');
+    const title = form.elements['title'].value.trim();
+    const description = form.elements['description'].value.trim();
+    const errors = [];
+
+    if (!title) {
+      errors.push('Goal title is required');
+    } else if (title.length < 10) {
+      errors.push('Goal title must be at least 10 characters');
+    } else if (title.length > 500) {
+      errors.push('Goal title must be less than 500 characters');
+    }
+
+    if (!description) {
+      errors.push('Description (why) is required');
+    } else if (description.length < 10) {
+      errors.push('Description must be at least 10 characters');
+    } else if (description.length > 500) {
+      errors.push('Description must be less than 500 characters');
+    }
+
+    return errors;
+  }
+
+  /**
+   * Show form errors
+   */
+  function showFormErrors(errors) {
+    const errorContainer = document.getElementById('goal-form-errors');
+    const errorAlert = errorContainer.querySelector('.alert');
+
+    if (errors.length > 0) {
+      errorAlert.innerHTML = errors.map(e => `<p>${e}</p>`).join('');
+      errorContainer.style.display = 'block';
+    }
+  }
+
+  /**
+   * Hide form errors
+   */
+  function hideFormErrors() {
+    const errorContainer = document.getElementById('goal-form-errors');
+    if (errorContainer) {
+      errorContainer.style.display = 'none';
+    }
+  }
+
+  /**
+   * Handle save goal (create or update)
+   */
+  function handleSaveGoal() {
+    hideFormErrors();
+    const errors = validateGoalForm();
+
+    if (errors.length > 0) {
+      showFormErrors(errors);
+      return;
+    }
+
+    const form = document.getElementById('goal-form');
+    const goalId = document.getElementById('goal-id').value;
+    const title = form.elements['title'].value.trim();
+    const description = form.elements['description'].value.trim();
+    const status = form.elements['status'].value;
+
+    let goal;
+    if (goalId) {
+      // Edit existing goal
+      goal = Storage.getGoal(goalId);
+      goal.title = title;
+      goal.description = description;
+      goal.status = status;
+      goal.updated_date = new Date().toISOString();
+    } else {
+      // Create new goal
+      goal = {
+        id: Utils.generateUUID(),
+        title: title,
+        description: description,
+        status: status,
+        created_date: new Date().toISOString(),
+        updated_date: new Date().toISOString(),
+        milestones: []
+      };
+    }
+
+    Storage.saveGoal(goal);
+    UI.showNotification(goalId ? 'Goal updated successfully!' : 'Goal created successfully!', 'success');
+    hideGoalForm();
+    renderGoalsPage();
+  }
+
+  /**
+   * Edit goal
+   */
+  function editGoal(goalId) {
+    const goal = Storage.getGoal(goalId);
+    if (!goal) return;
+
+    const form = document.getElementById('goal-form');
+    const titleElement = document.getElementById('form-title');
+
+    document.getElementById('goal-id').value = goal.id;
+    form.elements['title'].value = goal.title;
+    form.elements['description'].value = goal.description;
+    form.elements['status'].value = goal.status;
+    titleElement.textContent = 'Edit Goal';
+
+    showGoalForm();
+  }
+
+  /**
+   * Delete goal
+   */
+  function deleteGoal(goalId) {
+    const goal = Storage.getGoal(goalId);
+    if (!goal) return;
+
+    if (confirm(`Are you sure you want to delete "${goal.title}"?`)) {
+      Storage.deleteGoal(goalId);
+      UI.showNotification('Goal deleted successfully!', 'success');
+      renderGoalsPage();
     }
   }
 
@@ -322,7 +507,9 @@ const App = (() => {
     loadPdfGeneratorPage,
     loadDataEntryPage,
     loadReviewsPage,
-    loadSettingsPage
+    loadSettingsPage,
+    editGoal,
+    deleteGoal
   };
 })();
 
