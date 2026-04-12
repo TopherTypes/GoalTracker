@@ -2881,144 +2881,90 @@ const App = (() => {
     const doc = new jsPDFLibrary({
       orientation: 'portrait',
       unit: 'mm',
-      format: 'a4'
+      format: 'a5'
     });
 
-    // Set up colors for e-ink friendly output
+    // Set up for A5 page with margins optimized for Kindle Scribe
     const pageHeight = doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 10;
+    const margin = 8;
     const contentWidth = pageWidth - (margin * 2);
-    let yPosition = margin;
-
-    // Title
-    doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
-    const weekStartStr = Utils.formatDateReadable(weekStart.toISOString().split('T')[0]);
-    doc.text(`Weekly Tracker - Week of ${weekStartStr}`, margin, yPosition);
-    yPosition += 10;
-
-    // Active trackers preview
-    doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
-
-    if (activeHabits.length === 0 && activeMetrics.length === 0) {
-      doc.text('No active habits or metrics configured for this quarter.', margin, yPosition);
-      yPosition += 8;
-    } else {
-      doc.setFont(undefined, 'bold');
-      doc.text('Active Trackers:', margin, yPosition);
-      yPosition += 6;
-      doc.setFont(undefined, 'normal');
-
-      if (activeHabits.length > 0) {
-        doc.text('Habits:', margin + 2, yPosition);
-        yPosition += 4;
-        activeHabits.forEach(habit => {
-          doc.text(`• ${habit.title}`, margin + 4, yPosition);
-          yPosition += 3.5;
-        });
-        yPosition += 1;
-      }
-
-      if (activeMetrics.length > 0) {
-        doc.text('Metrics:', margin + 2, yPosition);
-        yPosition += 4;
-        activeMetrics.forEach(metric => {
-          doc.text(`• ${metric.title} (0-${metric.scale || 10})`, margin + 4, yPosition);
-          yPosition += 3.5;
-        });
-        yPosition += 1;
-      }
-    }
-
-    // Add separator
-    doc.setDrawColor(150);
-    doc.line(margin, yPosition, pageWidth - margin, yPosition);
-    yPosition += 4;
-
-    // Grid layout - 7 days of week
-    doc.setFont(undefined, 'bold');
-    doc.setFontSize(9);
 
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const cellWidth = contentWidth / 7;
 
-    // Day headers
-    doc.setFillColor(240, 240, 240);
-    days.forEach((day, index) => {
-      const x = margin + (index * cellWidth);
-      doc.rect(x, yPosition, cellWidth, 5, 'F');
-      doc.text(day, x + (cellWidth / 2), yPosition + 3.5, { align: 'center' });
+    // Create 7 daily pages (one per day)
+    days.forEach((day, dayIndex) => {
+      if (dayIndex > 0) {
+        doc.addPage();
+      }
+
+      let yPosition = margin;
+
+      // Date header
+      const dayDate = new Date(weekStart);
+      dayDate.setDate(dayDate.getDate() + dayIndex);
+      const dateStr = dayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'bold');
+      doc.text(dateStr, margin, yPosition);
+      yPosition += 8;
+
+      // Tracker section - Habits
+      if (activeHabits.length > 0) {
+        doc.setFontSize(9);
+        doc.setFont(undefined, 'bold');
+        doc.text('Habits', margin, yPosition);
+        yPosition += 4;
+
+        doc.setFontSize(8);
+        doc.setFont(undefined, 'normal');
+        activeHabits.forEach(habit => {
+          // Checkbox and habit name
+          doc.rect(margin, yPosition - 1.5, 3, 3); // Checkbox
+          doc.text(habit.title, margin + 5, yPosition);
+          yPosition += 4;
+        });
+        yPosition += 2;
+      }
+
+      // Tracker section - Metrics
+      if (activeMetrics.length > 0) {
+        doc.setFontSize(9);
+        doc.setFont(undefined, 'bold');
+        doc.text('Metrics', margin, yPosition);
+        yPosition += 4;
+
+        doc.setFontSize(8);
+        doc.setFont(undefined, 'normal');
+        activeMetrics.forEach(metric => {
+          const scale = metric.scale || 10;
+          doc.text(`${metric.title} (0-${scale}): _____`, margin, yPosition);
+          yPosition += 4;
+        });
+        yPosition += 2;
+      }
+
+      // Notes section - takes up remaining space
+      if (includeNotes) {
+        doc.setFontSize(9);
+        doc.setFont(undefined, 'bold');
+        doc.text('Notes', margin, yPosition);
+        yPosition += 4;
+
+        // Add lines for note-taking (optimized for Kindle Scribe writing)
+        const lineSpacing = 5;
+        const linesAvailable = Math.floor((pageHeight - margin - yPosition) / lineSpacing);
+        doc.setDrawColor(200);
+        doc.setFont(undefined, 'normal');
+        doc.setFontSize(8);
+
+        for (let i = 0; i < linesAvailable; i++) {
+          doc.line(margin, yPosition, pageWidth - margin, yPosition);
+          yPosition += lineSpacing;
+        }
+      }
     });
-    yPosition += 8;
-
-    // Habits rows
-    if (activeHabits.length > 0) {
-      doc.setFont(undefined, 'bold');
-      doc.text('Habits', margin, yPosition);
-      yPosition += 4;
-
-      activeHabits.forEach(habit => {
-        doc.setFont(undefined, 'normal');
-        doc.setFontSize(8);
-        doc.text(habit.title.substring(0, 10), margin, yPosition);
-
-        // Checkboxes for each day (7 columns)
-        days.forEach((day, index) => {
-          const x = margin + (index * cellWidth) + (cellWidth / 2) - 1;
-          doc.rect(x, yPosition - 2, 2, 2); // Small checkbox
-        });
-        yPosition += 4;
-      });
-
-      yPosition += 2;
-    }
-
-    // Metrics rows
-    if (activeMetrics.length > 0) {
-      doc.setFont(undefined, 'bold');
-      doc.setFontSize(9);
-      doc.text('Metrics (0-10 scale)', margin, yPosition);
-      yPosition += 4;
-
-      activeMetrics.forEach(metric => {
-        doc.setFont(undefined, 'normal');
-        doc.setFontSize(8);
-        const scale = metric.scale || 10;
-        doc.text(`${metric.title.substring(0, 8)}(${scale})`, margin, yPosition);
-
-        // Value cells for each day
-        days.forEach((day, index) => {
-          const x = margin + (index * cellWidth) + 1;
-          doc.rect(x, yPosition - 2.5, cellWidth - 2, 3);
-          doc.text('___', x + (cellWidth / 2), yPosition, { align: 'center' });
-        });
-        yPosition += 4;
-      });
-
-      yPosition += 2;
-    }
-
-    // Notes section
-    if (includeNotes) {
-      doc.setFont(undefined, 'bold');
-      doc.setFontSize(9);
-      doc.text('Daily Notes', margin, yPosition);
-      yPosition += 2;
-
-      doc.setFont(undefined, 'normal');
-      doc.setFontSize(8);
-      days.forEach((day, index) => {
-        const dayDate = new Date(weekStart);
-        dayDate.setDate(dayDate.getDate() + index);
-        const dateStr = dayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        doc.text(`${day} ${dateStr}:`, margin, yPosition);
-        yPosition += 3;
-        doc.line(margin + 25, yPosition, pageWidth - margin, yPosition);
-        yPosition += 4;
-      });
-    }
 
     // Download PDF
     const dateStr = weekStart.toISOString().split('T')[0];
