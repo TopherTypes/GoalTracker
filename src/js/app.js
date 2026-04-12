@@ -64,6 +64,17 @@ const App = (() => {
    * Setup global event listeners
    */
   function setupEventListeners() {
+    // Setup hamburger menu toggle
+    const menuButton = document.querySelector('#mobile-menu-toggle');
+    const mobileNav = document.querySelector('#mobile-nav');
+    if (menuButton && mobileNav) {
+      menuButton.addEventListener('click', () => {
+        const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
+        menuButton.setAttribute('aria-expanded', !isExpanded);
+        mobileNav.classList.toggle('active');
+      });
+    }
+
     // Setup navigation links
     const navLinks = document.querySelectorAll('nav a[data-route]');
     navLinks.forEach(link => {
@@ -71,6 +82,12 @@ const App = (() => {
         e.preventDefault();
         const route = link.getAttribute('data-route');
         Router.navigate(route);
+
+        // Close mobile menu on mobile devices
+        if (window.innerWidth <= 768 && menuButton && mobileNav) {
+          menuButton.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.remove('active');
+        }
       });
     });
 

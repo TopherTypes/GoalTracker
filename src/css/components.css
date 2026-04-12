@@ -826,3 +826,175 @@ footer {
     color: var(--color-gray-600);
   }
 }
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  /* Form Inputs - Ensure touch targets are 48px minimum */
+  .form-input,
+  .form-textarea,
+  .form-select {
+    min-height: 48px;
+    padding: var(--spacing-md) var(--spacing-md);
+    font-size: 16px; /* Prevent zoom on iOS */
+    line-height: normal;
+  }
+
+  .form-input-small {
+    min-height: 48px;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .form-input-large {
+    min-height: 48px;
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+
+  /* Form Groups - Better spacing on mobile */
+  .form-group {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  /* Form Labels - More prominent on mobile */
+  .form-label {
+    margin-bottom: var(--spacing-md);
+    font-size: var(--font-size-base);
+  }
+
+  /* Buttons - Full width and larger touch targets on mobile */
+  .button {
+    min-height: 44px;
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+
+  .button-sm {
+    min-height: 44px;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .button-block {
+    width: 100%;
+  }
+
+  .button-group {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .button-group-vertical {
+    flex-direction: column;
+  }
+
+  .button-group .button {
+    width: 100%;
+  }
+
+  /* Form Checkboxes & Radios - Larger touch targets */
+  .form-checkbox input,
+  .form-radio input {
+    width: 1.5rem;
+    height: 1.5rem;
+    cursor: pointer;
+  }
+
+  .form-checkbox,
+  .form-radio {
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) 0;
+    margin-bottom: var(--spacing-md);
+  }
+
+  /* Cards - Better spacing on mobile */
+  .card {
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .card-header {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .card-body {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  /* Modals - Full width on mobile */
+  .modal-content {
+    width: 95%;
+    max-width: none;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Alerts - Better mobile spacing */
+  .alert {
+    padding: var(--spacing-lg);
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  /* Tables - Horizontal scroll on mobile */
+  table {
+    font-size: var(--font-size-sm);
+  }
+
+  table th,
+  table td {
+    padding: var(--spacing-sm);
+  }
+
+  /* Input Groups - Stack on mobile */
+  .form-input-group {
+    flex-direction: column;
+  }
+
+  .form-input-group .form-input,
+  .form-input-group .form-select,
+  .form-input-group .button {
+    border-radius: var(--radius-lg);
+    width: 100%;
+  }
+
+  /* Tables - Make scrollable on mobile */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-collapse: collapse;
+  }
+
+  table th,
+  table td {
+    white-space: nowrap;
+    min-width: 80px;
+  }
+
+  /* Responsive table container */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .table-wrapper table {
+    width: 100%;
+    display: table;
+  }
+
+  /* Reduce pagination gaps on mobile */
+  .pagination {
+    gap: var(--spacing-xs);
+  }
+
+  /* Better spacing for modals on mobile */
+  .modal-content {
+    max-height: calc(100vh - var(--spacing-lg));
+    border-radius: var(--radius-md);
+  }
+
+  /* Ensure footer is readable on mobile */
+  footer {
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-md);
+  }
+}
