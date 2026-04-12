@@ -441,6 +441,10 @@ const UI = (() => {
     };
     const color = colorMap[trendDirection] || colorMap['stable'];
 
+    // Create accessibility title for hover and screen readers
+    const trendLabel = trendDirection === 'up' ? 'Increasing' : trendDirection === 'down' ? 'Decreasing' : 'Stable';
+    const minMaxLabel = `Min: ${min}, Max: ${max}, Last 30 days`;
+
     // Create SVG element
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', width);
@@ -448,6 +452,8 @@ const UI = (() => {
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     svg.setAttribute('class', `sparkline-svg sparkline-${trendDirection}`);
     svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('title', `${trendLabel} trend - ${minMaxLabel}`);
 
     // Create polyline
     const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');

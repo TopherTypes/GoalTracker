@@ -14,11 +14,29 @@ const App = (() => {
     error: null
   };
 
+  // DOM element cache for frequently accessed elements (performance optimization)
+  const elementCache = {};
+  function getCachedElement(id) {
+    if (!elementCache[id]) {
+      elementCache[id] = document.getElementById(id);
+    }
+    return elementCache[id];
+  }
+
+  // Calculation cache to memoize expensive computations
+  const calcCache = {
+    quarterlyStats: null,
+    cachedQuarter: null,
+    clearCache() {
+      this.quarterlyStats = null;
+      this.cachedQuarter = null;
+    }
+  };
+
   /**
    * Initialize the application
    */
   function init() {
-    console.log('Initializing Goal Tracker app...');
 
     // Check if localStorage is available
     if (!Storage.isAvailable()) {
@@ -43,7 +61,6 @@ const App = (() => {
     setupEventListeners();
 
     // Display welcome message
-    console.log('Goal Tracker app initialized successfully');
   }
 
   /**
@@ -141,7 +158,6 @@ const App = (() => {
    * Load dashboard page
    */
   function loadDashboardPage() {
-    console.log('Loading dashboard page...');
     UI.showPage('dashboard');
     renderDashboard();
   }
@@ -324,7 +340,6 @@ const App = (() => {
    * Load goals page
    */
   function loadGoalsPage() {
-    console.log('Loading goals page...');
     UI.showPage('goals');
     renderGoalsPage();
   }
@@ -1165,7 +1180,6 @@ const App = (() => {
    * Load habits & metrics page
    */
   function loadHabitsMetricsPage() {
-    console.log('Loading habits & metrics page...');
     UI.showPage('habits-metrics');
     renderHabitsMetricsPage();
   }
@@ -1234,7 +1248,6 @@ const App = (() => {
    * Load PDF generator page
    */
   function loadPdfGeneratorPage() {
-    console.log('Loading PDF generator page...');
     UI.showPage('pdf-generator');
     renderPdfGeneratorPage();
   }
@@ -1294,7 +1307,6 @@ const App = (() => {
    * Load data entry page
    */
   function loadDataEntryPage() {
-    console.log('Loading data entry page...');
     UI.showPage('data-entry');
     renderDataEntryPage();
   }
@@ -1742,7 +1754,6 @@ const App = (() => {
    * Load reviews page
    */
   function loadReviewsPage() {
-    console.log('Loading reviews page...');
     UI.showPage('reviews');
     renderReviewsPage();
   }
@@ -1867,7 +1878,6 @@ const App = (() => {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    console.log('Export complete:', filename);
   }
 
   /**
@@ -1913,7 +1923,6 @@ const App = (() => {
       alert('Review saved successfully!');
     }
 
-    console.log('Review saved:', review);
   }
 
   /**
@@ -1931,14 +1940,12 @@ const App = (() => {
       UI.showToast('Review deleted', 'info');
     }
 
-    console.log('Review deleted:', reviewDate);
   }
 
   /**
    * Load settings page
    */
   function loadSettingsPage() {
-    console.log('Loading settings page...');
     UI.showPage('settings');
     renderSettingsPage();
   }
@@ -1969,7 +1976,6 @@ const App = (() => {
    * Load analytics page
    */
   function loadAnalyticsPage() {
-    console.log('Loading analytics page...');
     UI.showPage('analytics');
     renderAnalyticsDashboard();
   }
@@ -2423,7 +2429,6 @@ const App = (() => {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    console.log('Analytics export complete:', filename);
   }
 
   /**
@@ -2451,7 +2456,6 @@ const App = (() => {
         alert('Backup created successfully!');
       }
 
-      console.log('Backup complete:', filename);
     } finally {
       // Remove loading state
       if (btn) {
@@ -2949,7 +2953,6 @@ const App = (() => {
     appConfig.darkMode = newDarkModeState;
     Storage.saveAppConfig(appConfig);
 
-    console.log(`Dark mode ${newDarkModeState ? 'enabled' : 'disabled'}`);
   }
 
   /**
