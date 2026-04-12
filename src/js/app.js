@@ -2068,25 +2068,79 @@ const App = (() => {
     }
 
     noHabitsMsg.style.display = 'none';
+    tbody.innerHTML = '';
 
-    tbody.innerHTML = habits.map(habit => {
+    habits.forEach(habit => {
       const stats = habitStats[habit.id];
       const completion = stats ? stats.completion_rate : 0;
       const streaks = Utils.calculateStreaks(entries, habit.id);
       const completionColor = completion >= 80 ? 'var(--color-success)' : completion >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
       const trendIcon = getTrendIcon(Utils.detectMetricTrend(entries, habit.id).direction);
 
-      return `
-        <tr style="border-bottom: 1px solid var(--color-border);">
-          <td style="padding: var(--spacing-sm); text-align: left;">${habit.name}</td>
-          <td style="padding: var(--spacing-sm); text-align: center; color: ${completionColor}; font-weight: 600;">${completion}%</td>
-          <td style="padding: var(--spacing-sm); text-align: center; font-size: 0.9rem;">
-            <span style="color: var(--color-info);">${streaks.current_streak}</span>/<span style="color: var(--color-muted);">${streaks.longest_streak}</span>
-          </td>
-          <td style="padding: var(--spacing-sm); text-align: center; font-size: 1.2rem;">${trendIcon}</td>
-        </tr>
-      `;
-    }).join('');
+      // Extract habit completion pattern (1 for completed, 0 for not)
+      const habitValues = entries
+        .slice(-30)  // Last 30 days
+        .map(entry => (entry.habits && entry.habits[habit.id] && entry.habits[habit.id].completed) ? 1 : 0);
+
+      // Create trend object for sparkline
+      const habitTrend = { direction: Utils.detectMetricTrend(entries, habit.id).direction };
+
+      // Create table row
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--color-border)';
+
+      // Name cell
+      const nameTd = document.createElement('td');
+      nameTd.style.padding = 'var(--spacing-sm)';
+      nameTd.style.textAlign = 'left';
+      nameTd.textContent = habit.name;
+      tr.appendChild(nameTd);
+
+      // Completion % cell
+      const completionTd = document.createElement('td');
+      completionTd.style.padding = 'var(--spacing-sm)';
+      completionTd.style.textAlign = 'center';
+      completionTd.style.color = completionColor;
+      completionTd.style.fontWeight = '600';
+      completionTd.textContent = `${completion}%`;
+      tr.appendChild(completionTd);
+
+      // Streaks cell
+      const streaksTd = document.createElement('td');
+      streaksTd.style.padding = 'var(--spacing-sm)';
+      streaksTd.style.textAlign = 'center';
+      streaksTd.style.fontSize = '0.9rem';
+      streaksTd.innerHTML = `<span style="color: var(--color-info);">${streaks.current_streak}</span>/<span style="color: var(--color-muted);">${streaks.longest_streak}</span>`;
+      tr.appendChild(streaksTd);
+
+      // Sparkline + Trend cell
+      const sparklineTd = document.createElement('td');
+      sparklineTd.style.padding = 'var(--spacing-sm)';
+      sparklineTd.style.textAlign = 'center';
+      sparklineTd.style.fontSize = '1.2rem';
+
+      // Create container for sparkline and icon
+      const container = document.createElement('div');
+      container.className = 'sparkline-container';
+
+      // Add sparkline if we have values
+      if (habitValues.length > 0) {
+        const sparkline = UI.createMetricSparkline(habitValues, habitTrend);
+        if (sparkline) {
+          container.appendChild(sparkline);
+        }
+      }
+
+      // Add trend icon
+      const iconSpan = document.createElement('span');
+      iconSpan.textContent = trendIcon;
+      container.appendChild(iconSpan);
+
+      sparklineTd.appendChild(container);
+      tr.appendChild(sparklineTd);
+
+      tbody.appendChild(tr);
+    });
   }
 
   /**
@@ -2103,8 +2157,9 @@ const App = (() => {
     }
 
     noMetricsMsg.style.display = 'none';
+    tbody.innerHTML = '';
 
-    tbody.innerHTML = metrics.map(metric => {
+    metrics.forEach(metric => {
       const stats = metricStats[metric.id];
       const average = stats ? stats.average : 'N/A';
       const min = stats ? stats.min : 'N/A';
@@ -2112,15 +2167,70 @@ const App = (() => {
       const trend = stats ? stats.trend : 'stable';
       const trendIcon = getTrendIcon(trend);
 
-      return `
-        <tr style="border-bottom: 1px solid var(--color-border);">
-          <td style="padding: var(--spacing-sm); text-align: left;">${metric.name}</td>
-          <td style="padding: var(--spacing-sm); text-align: center; font-weight: 600;">${average}</td>
-          <td style="padding: var(--spacing-sm); text-align: center; font-size: 0.9rem;">${min} - ${max}</td>
-          <td style="padding: var(--spacing-sm); text-align: center; font-size: 1.2rem;">${trendIcon}</td>
-        </tr>
-      `;
-    }).join('');
+      // Extract metric values for sparkline
+      const metricValues = entries
+        .filter(entry => entry.metrics && entry.metrics[metric.id] !== undefined && entry.metrics[metric.id] !== null && entry.metrics[metric.id] !== '')
+        .map(entry => parseFloat(entry.metrics[metric.id]))
+        .filter(v => !isNaN(v));
+
+      // Create trend object for sparkline
+      const metricTrend = stats ? { direction: stats.trend } : { direction: 'stable' };
+
+      // Create table row
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--color-border)';
+
+      // Name cell
+      const nameTd = document.createElement('td');
+      nameTd.style.padding = 'var(--spacing-sm)';
+      nameTd.style.textAlign = 'left';
+      nameTd.textContent = metric.name;
+      tr.appendChild(nameTd);
+
+      // Average cell
+      const avgTd = document.createElement('td');
+      avgTd.style.padding = 'var(--spacing-sm)';
+      avgTd.style.textAlign = 'center';
+      avgTd.style.fontWeight = '600';
+      avgTd.textContent = average;
+      tr.appendChild(avgTd);
+
+      // Min-Max cell
+      const rangeTd = document.createElement('td');
+      rangeTd.style.padding = 'var(--spacing-sm)';
+      rangeTd.style.textAlign = 'center';
+      rangeTd.style.fontSize = '0.9rem';
+      rangeTd.textContent = `${min} - ${max}`;
+      tr.appendChild(rangeTd);
+
+      // Sparkline + Trend cell
+      const sparklineTd = document.createElement('td');
+      sparklineTd.style.padding = 'var(--spacing-sm)';
+      sparklineTd.style.textAlign = 'center';
+      sparklineTd.style.fontSize = '1.2rem';
+
+      // Create container for sparkline and icon
+      const container = document.createElement('div');
+      container.className = 'sparkline-container';
+
+      // Add sparkline if we have values
+      if (metricValues.length > 0) {
+        const sparkline = UI.createMetricSparkline(metricValues, metricTrend);
+        if (sparkline) {
+          container.appendChild(sparkline);
+        }
+      }
+
+      // Add trend icon
+      const iconSpan = document.createElement('span');
+      iconSpan.textContent = trendIcon;
+      container.appendChild(iconSpan);
+
+      sparklineTd.appendChild(container);
+      tr.appendChild(sparklineTd);
+
+      tbody.appendChild(tr);
+    });
   }
 
   /**

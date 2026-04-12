@@ -397,6 +397,72 @@ const UI = (() => {
     return tr;
   }
 
+  /**
+   * Create a sparkline SVG visualization for metric values
+   */
+  function createMetricSparkline(values, metricTrend) {
+    if (!values || values.length === 0) {
+      return null;
+    }
+
+    // Filter numeric values
+    const numericValues = values.filter(v => !isNaN(v) && v !== null && v !== '');
+    if (numericValues.length === 0) {
+      return null;
+    }
+
+    // Get last 30 values for trend visualization
+    const recentValues = numericValues.slice(-30);
+    const min = Math.min(...recentValues);
+    const max = Math.max(...recentValues);
+    const range = max - min || 1;
+
+    // SVG dimensions
+    const width = 100;
+    const height = 40;
+    const padding = 2;
+    const pointsX = width - (padding * 2);
+    const pointsY = height - (padding * 2);
+
+    // Calculate normalized points
+    const points = recentValues.map((value, index) => {
+      const x = padding + (index / (recentValues.length - 1 || 1)) * pointsX;
+      const normalizedY = (value - min) / range;
+      const y = padding + (1 - normalizedY) * pointsY;
+      return `${x},${y}`;
+    }).join(' ');
+
+    // Determine color based on trend
+    const trendDirection = metricTrend?.direction || 'stable';
+    const colorMap = {
+      'up': '#2ecc71',      // green
+      'down': '#e74c3c',    // red
+      'stable': '#95a5a6'   // gray
+    };
+    const color = colorMap[trendDirection] || colorMap['stable'];
+
+    // Create SVG element
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('class', `sparkline-svg sparkline-${trendDirection}`);
+    svg.setAttribute('aria-hidden', 'true');
+
+    // Create polyline
+    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    polyline.setAttribute('points', points);
+    polyline.setAttribute('stroke', color);
+    polyline.setAttribute('fill', 'none');
+    polyline.setAttribute('stroke-width', '2');
+    polyline.setAttribute('stroke-linecap', 'round');
+    polyline.setAttribute('stroke-linejoin', 'round');
+
+    svg.appendChild(polyline);
+
+    return svg;
+  }
+
   return {
     showPage,
     hidePage,
@@ -432,7 +498,8 @@ const UI = (() => {
     scrollTo,
     setButtonLoading,
     createList,
-    createTableRow
+    createTableRow,
+    createMetricSparkline
   };
 })();
 
