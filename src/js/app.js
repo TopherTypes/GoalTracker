@@ -81,12 +81,48 @@ const App = (() => {
   }
 
   /**
+   * Check if current week's data is complete
+   */
+  function isCurrentWeekDataComplete() {
+    // Calculate week dates (Monday to Sunday)
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1); // Adjust when day is Sunday
+    const monday = new Date(today.setDate(diff));
+    const sunday = new Date(today.setDate(diff + 6));
+
+    // Check if we have entries for all 7 days of the week
+    const entries = Storage.loadDailyEntries();
+    let daysWithData = 0;
+
+    for (let i = 0; i < 7; i++) {
+      const currentDate = new Date(monday);
+      currentDate.setDate(currentDate.getDate() + i);
+      const dateString = currentDate.toISOString().split('T')[0];
+
+      if (entries.some(e => e.date === dateString)) {
+        daysWithData++;
+      }
+    }
+
+    return daysWithData === 7; // All 7 days have entries
+  }
+
+  /**
    * Render dashboard content
    */
   function renderDashboard() {
     const goals = Storage.loadGoals();
+    const activeGoals = goals.filter(g => g.status === 'active');
     const habits = Storage.getActiveHabits(state.currentQuarter);
     const metrics = Storage.getActiveMetrics(state.currentQuarter);
+
+    // Check if data is complete and show/hide warning
+    const warningElement = document.getElementById('missing-data-warning');
+    if (warningElement) {
+      const dataComplete = isCurrentWeekDataComplete();
+      warningElement.style.display = dataComplete ? 'none' : 'block';
+    }
 
     // Update goal count
     UI.setText('#dashboard-goals-count', goals.length);
@@ -97,23 +133,81 @@ const App = (() => {
     // Update metric count
     UI.setText('#dashboard-metrics-count', metrics.length);
 
-    // Render goals list
+    // Render active goals list
     const goalsList = document.querySelector('#dashboard-goals-list');
     if (goalsList) {
-      if (goals.length > 0) {
-        goalsList.innerHTML = goals.map(goal => `
-          <div class="card" style="margin-bottom: var(--spacing-md);">
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-              <div>
-                <h4 style="margin: 0 0 var(--spacing-xs) 0;">${goal.title}</h4>
-                <p style="margin: 0; color: var(--color-gray-500); font-size: var(--font-size-sm);">${goal.description}</p>
+      if (activeGoals.length > 0) {
+        goalsList.innerHTML = activeGoals.map(goal => {
+          const completedMilestones = goal.milestones?.filter(m => m.status === 'completed').length || 0;
+          const totalMilestones = goal.milestones?.length || 0;
+          const progress = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
+
+          return `
+            <div class="card" style="margin-bottom: var(--spacing-md);">
+              <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                  <h4 style="margin: 0 0 var(--spacing-xs) 0;">${goal.title}</h4>
+                  <p style="margin: 0 0 var(--spacing-xs) 0; color: var(--color-gray-500); font-size: var(--font-size-sm);">${goal.description}</p>
+                  ${totalMilestones > 0 ? `
+                    <div style="margin-top: var(--spacing-xs);">
+                      <span style="font-size: var(--font-size-sm); color: var(--color-gray-600);">${completedMilestones}/${totalMilestones} milestones</span>
+                      <div style="width: 100%; height: 4px; background-color: var(--color-gray-200); border-radius: 2px; margin-top: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: ${progress}%; background-color: ${progress >= 67 ? 'var(--color-green-500)' : progress >= 34 ? 'var(--color-yellow-500)' : 'var(--color-red-500)'}; transition: width 0.3s ease;"></div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+                <span class="badge badge-${goal.status}">${goal.status}</span>
               </div>
-              <span class="badge badge-${goal.status}">${goal.status}</span>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       } else {
-        goalsList.innerHTML = '<p style="color: var(--color-gray-500);">No goals yet. Create one to get started!</p>';
+        goalsList.innerHTML = '<p style="color: var(--color-gray-500);">No active goals yet. Create one to get started!</p>';
+      }
+    }
+
+    // Render habits list
+    const habitsList = document.querySelector('#dashboard-habits-list');
+    if (habitsList) {
+      if (habits.length > 0) {
+        habitsList.innerHTML = `
+          <ul style="margin: 0; padding: 0; list-style: none;">
+            ${habits.map(habit => `
+              <li style="padding: var(--spacing-xs) 0; border-bottom: 1px solid var(--color-gray-200);">
+                <div style="display: flex; align-items: center;">
+                  <span style="margin-right: var(--spacing-sm);">✓</span>
+                  <span>${habit.title}</span>
+                  ${habit.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500); margin-left: auto;">(One-off)</span>' : ''}
+                </div>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      } else {
+        habitsList.innerHTML = '<p style="color: var(--color-gray-500);">No habits this quarter.</p>';
+      }
+    }
+
+    // Render metrics list
+    const metricsList = document.querySelector('#dashboard-metrics-list');
+    if (metricsList) {
+      if (metrics.length > 0) {
+        metricsList.innerHTML = `
+          <ul style="margin: 0; padding: 0; list-style: none;">
+            ${metrics.map(metric => `
+              <li style="padding: var(--spacing-xs) 0; border-bottom: 1px solid var(--color-gray-200);">
+                <div style="display: flex; align-items: center;">
+                  <span style="margin-right: var(--spacing-sm);">📊</span>
+                  <span>${metric.title}</span>
+                  ${metric.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500); margin-left: auto;">(One-off)</span>' : ''}
+                </div>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      } else {
+        metricsList.innerHTML = '<p style="color: var(--color-gray-500);">No metrics this quarter.</p>';
       }
     }
   }
@@ -140,21 +234,25 @@ const App = (() => {
           <div class="card" style="margin-bottom: var(--spacing-md);">
             <div class="card-header">
               <h3 class="card-title">${goal.title}</h3>
+              <span class="badge badge-${goal.status}">${goal.status}</span>
             </div>
             <div class="card-body">
               <p>${goal.description}</p>
-              <p><strong>Status:</strong> <span class="badge badge-${goal.status}">${goal.status}</span></p>
-              <p><strong>Created:</strong> ${Utils.formatDateReadable(goal.created_date)}</p>
+              ${goal.quarter ? `<p style="margin: var(--spacing-xs) 0;"><strong>Quarter:</strong> ${goal.quarter}</p>` : ''}
+              <p style="margin: 0;"><strong>Created:</strong> ${Utils.formatDateReadable(goal.created_date)}</p>
               ${goal.milestones && goal.milestones.length > 0 ? `
-                <h4>Milestones:</h4>
-                <ul>
-                  ${goal.milestones.map(m => `
-                    <li>${m.description} ${m.completed ? '✓' : ''}</li>
-                  `).join('')}
-                </ul>
-              ` : ''}
+                <div style="margin-top: var(--spacing-md);">
+                  <h5 style="margin: 0 0 var(--spacing-xs) 0;">Milestones (${goal.milestones.length})</h5>
+                  <ul style="margin: var(--spacing-xs) 0 0 0; padding-left: 1.5em;">
+                    ${goal.milestones.map(m => `
+                      <li>${m.title}${m.target_date ? ` (${Utils.formatDateReadable(m.target_date)})` : ''} <span style="color: var(--color-gray-500);">[${m.status}]</span></li>
+                    `).join('')}
+                  </ul>
+                </div>
+              ` : '<p style="color: var(--color-gray-500); margin-top: var(--spacing-md);">No milestones yet.</p>'}
             </div>
             <div class="card-footer">
+              <button class="button button-primary button-sm" onclick="App.showMilestoneForm('${goal.id}')">Manage Milestones</button>
               <button class="button button-secondary button-sm" onclick="App.editGoal('${goal.id}')">Edit</button>
               <button class="button button-danger button-sm" onclick="App.deleteGoal('${goal.id}')">Delete</button>
             </div>
@@ -229,6 +327,7 @@ const App = (() => {
     const form = document.getElementById('goal-form');
     const title = form.elements['title'].value.trim();
     const description = form.elements['description'].value.trim();
+    const quarter = form.elements['quarter'].value;
     const errors = [];
 
     if (!title) {
@@ -245,6 +344,10 @@ const App = (() => {
       errors.push('Description must be at least 10 characters');
     } else if (description.length > 500) {
       errors.push('Description must be less than 500 characters');
+    }
+
+    if (!quarter) {
+      errors.push('Target quarter is required');
     }
 
     return errors;
@@ -289,6 +392,7 @@ const App = (() => {
     const goalId = document.getElementById('goal-id').value;
     const title = form.elements['title'].value.trim();
     const description = form.elements['description'].value.trim();
+    const quarter = form.elements['quarter'].value;
     const status = form.elements['status'].value;
 
     let goal;
@@ -297,6 +401,7 @@ const App = (() => {
       goal = Storage.getGoal(goalId);
       goal.title = title;
       goal.description = description;
+      goal.quarter = quarter;
       goal.status = status;
       goal.updated_date = new Date().toISOString();
     } else {
@@ -305,6 +410,7 @@ const App = (() => {
         id: Utils.generateUUID(),
         title: title,
         description: description,
+        quarter: quarter,
         status: status,
         created_date: new Date().toISOString(),
         updated_date: new Date().toISOString(),
@@ -314,6 +420,7 @@ const App = (() => {
 
     Storage.saveGoal(goal);
     UI.showNotification(goalId ? 'Goal updated successfully!' : 'Goal created successfully!', 'success');
+    hideMilestoneForm();
     hideGoalForm();
     renderGoalsPage();
   }
@@ -331,6 +438,7 @@ const App = (() => {
     document.getElementById('goal-id').value = goal.id;
     form.elements['title'].value = goal.title;
     form.elements['description'].value = goal.description;
+    form.elements['quarter'].value = goal.quarter || '';
     form.elements['status'].value = goal.status;
     titleElement.textContent = 'Edit Goal';
 
@@ -350,6 +458,186 @@ const App = (() => {
       renderGoalsPage();
     }
   }
+
+  /**
+   * Show milestone form for a goal
+   */
+  function showMilestoneForm(goalId) {
+    const goal = Storage.getGoal(goalId);
+    if (!goal) return;
+
+    const formContainer = document.getElementById('milestone-form-container');
+    const form = document.getElementById('milestone-form');
+
+    if (formContainer) {
+      formContainer.style.display = 'block';
+      document.getElementById('milestone-goal-id').value = goalId;
+      document.getElementById('milestone-goal-title').textContent = goal.title;
+      document.getElementById('milestone-id').value = '';
+      form.reset();
+      renderMilestonesList(goalId);
+      setupMilestoneFormListeners(goalId);
+    }
+  }
+
+  /**
+   * Hide milestone form
+   */
+  function hideMilestoneForm() {
+    const formContainer = document.getElementById('milestone-form-container');
+    if (formContainer) {
+      formContainer.style.display = 'none';
+      document.getElementById('milestone-form').reset();
+    }
+  }
+
+  /**
+   * Validate milestone form
+   */
+  function validateMilestoneForm() {
+    const form = document.getElementById('milestone-form');
+    const title = form.elements['title'].value.trim();
+    const errors = [];
+
+    if (!title) {
+      errors.push('Milestone title is required');
+    } else if (title.length < 5) {
+      errors.push('Milestone title must be at least 5 characters');
+    } else if (title.length > 200) {
+      errors.push('Milestone title must be less than 200 characters');
+    }
+
+    return errors;
+  }
+
+  /**
+   * Handle save milestone
+   */
+  function handleSaveMilestone() {
+    const errors = validateMilestoneForm();
+    if (errors.length > 0) {
+      UI.showNotification(errors[0], 'danger');
+      return;
+    }
+
+    const form = document.getElementById('milestone-form');
+    const goalId = document.getElementById('milestone-goal-id').value;
+    const milestoneId = document.getElementById('milestone-id').value;
+    const title = form.elements['title'].value.trim();
+    const targetDate = form.elements['target_date'].value;
+    const status = form.elements['status'].value;
+
+    if (!goalId) {
+      UI.showNotification('Error: Goal not found', 'danger');
+      return;
+    }
+
+    const milestone = {
+      id: milestoneId || Utils.generateUUID(),
+      title: title,
+      target_date: targetDate || null,
+      status: status,
+      created_date: new Date().toISOString()
+    };
+
+    if (milestoneId) {
+      // Update existing milestone
+      Storage.updateMilestone(goalId, milestoneId, milestone);
+      UI.showNotification('Milestone updated successfully!', 'success');
+    } else {
+      // Create new milestone
+      Storage.addMilestone(goalId, milestone);
+      UI.showNotification('Milestone created successfully!', 'success');
+    }
+
+    form.reset();
+    document.getElementById('milestone-id').value = '';
+    renderMilestonesList(goalId);
+  }
+
+  /**
+   * Edit milestone
+   */
+  function editMilestone(goalId, milestoneId) {
+    const goal = Storage.getGoal(goalId);
+    if (!goal || !goal.milestones) return;
+
+    const milestone = goal.milestones.find(m => m.id === milestoneId);
+    if (!milestone) return;
+
+    const form = document.getElementById('milestone-form');
+    document.getElementById('milestone-id').value = milestone.id;
+    form.elements['title'].value = milestone.title;
+    form.elements['target_date'].value = milestone.target_date || '';
+    form.elements['status'].value = milestone.status;
+
+    showMilestoneForm(goalId);
+  }
+
+  /**
+   * Delete milestone
+   */
+  function deleteMilestoneAction(goalId, milestoneId) {
+    if (confirm('Are you sure you want to delete this milestone?')) {
+      Storage.deleteMilestone(goalId, milestoneId);
+      UI.showNotification('Milestone deleted successfully!', 'success');
+      renderMilestonesList(goalId);
+    }
+  }
+
+  /**
+   * Render milestones list
+   */
+  function renderMilestonesList(goalId) {
+    const goal = Storage.getGoal(goalId);
+    const milestonesList = document.getElementById('milestones-list');
+
+    if (!milestonesList || !goal) return;
+
+    if (goal.milestones && goal.milestones.length > 0) {
+      milestonesList.innerHTML = goal.milestones.map(milestone => `
+        <div class="card" style="margin-bottom: var(--spacing-md);">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+              <h5 style="margin: 0 0 var(--spacing-xs) 0;">${milestone.title}</h5>
+              ${milestone.target_date ? `<p style="margin: 0 0 var(--spacing-xs) 0; color: var(--color-gray-500); font-size: var(--font-size-sm);">Target: ${Utils.formatDateReadable(milestone.target_date)}</p>` : ''}
+              <span class="badge badge-${milestone.status === 'completed' ? 'success' : milestone.status === 'in_progress' ? 'warning' : 'default'}">${milestone.status}</span>
+            </div>
+          </div>
+          <div class="button-group" style="margin-top: var(--spacing-md);">
+            <button class="button button-secondary button-sm" onclick="App.editMilestone('${goalId}', '${milestone.id}')">Edit</button>
+            <button class="button button-danger button-sm" onclick="App.deleteMilestoneAction('${goalId}', '${milestone.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    } else {
+      milestonesList.innerHTML = '<p style="color: var(--color-gray-500);">No milestones yet. Add one above.</p>';
+    }
+  }
+
+  /**
+   * Setup milestone form event listeners
+   */
+  function setupMilestoneFormListeners(goalId) {
+    const form = document.getElementById('milestone-form');
+    const btnCancel = document.getElementById('btn-cancel-milestone');
+
+    if (btnCancel) {
+      btnCancel.removeEventListener('click', hideMilestoneFormHandler);
+      btnCancel.addEventListener('click', hideMilestoneFormHandler);
+    }
+
+    if (form) {
+      form.removeEventListener('submit', handleMilestoneSubmit);
+      form.addEventListener('submit', handleMilestoneSubmit);
+    }
+  }
+
+  const hideMilestoneFormHandler = () => hideMilestoneForm();
+  const handleMilestoneSubmit = (e) => {
+    e.preventDefault();
+    handleSaveMilestone();
+  };
 
   /**
    * Setup habit form event listeners
@@ -868,6 +1156,10 @@ const App = (() => {
     loadSettingsPage,
     editGoal,
     deleteGoal,
+    showMilestoneForm,
+    hideMilestoneForm,
+    editMilestone,
+    deleteMilestoneAction,
     editHabit,
     deleteHabit,
     editMetric,

@@ -78,6 +78,71 @@ const Storage = (() => {
   }
 
   /**
+   * Get active goals for a quarter (with specific status)
+   */
+  function getActiveGoals(quarter, status = 'active') {
+    const goals = loadGoals();
+    return goals.filter(g => g.quarter === quarter && g.status === status);
+  }
+
+  /**
+   * Get all goals for a quarter
+   */
+  function getGoalsForQuarter(quarter) {
+    const goals = loadGoals();
+    return goals.filter(g => g.quarter === quarter);
+  }
+
+  /**
+   * Add a milestone to a goal
+   */
+  function addMilestone(goalId, milestone) {
+    const goal = getGoal(goalId);
+    if (!goal) {
+      console.error(`Goal with id ${goalId} not found`);
+      return false;
+    }
+    if (!goal.milestones) {
+      goal.milestones = [];
+    }
+    goal.milestones.push(milestone);
+    saveGoal(goal);
+    return true;
+  }
+
+  /**
+   * Update a milestone in a goal
+   */
+  function updateMilestone(goalId, milestoneId, updates) {
+    const goal = getGoal(goalId);
+    if (!goal || !goal.milestones) {
+      console.error(`Goal with id ${goalId} or its milestones not found`);
+      return false;
+    }
+    const index = goal.milestones.findIndex(m => m.id === milestoneId);
+    if (index >= 0) {
+      goal.milestones[index] = { ...goal.milestones[index], ...updates };
+      saveGoal(goal);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Delete a milestone from a goal
+   */
+  function deleteMilestone(goalId, milestoneId) {
+    const goal = getGoal(goalId);
+    if (!goal || !goal.milestones) {
+      console.error(`Goal with id ${goalId} or its milestones not found`);
+      return false;
+    }
+    goal.milestones = goal.milestones.filter(m => m.id !== milestoneId);
+    saveGoal(goal);
+    return true;
+  }
+
+  /**
    * Load all habits
    */
   function loadHabits() {
@@ -120,7 +185,7 @@ const Storage = (() => {
    */
   function getActiveHabits(quarter) {
     const habits = loadHabits();
-    return habits.filter(h => h.active_quarter === quarter);
+    return habits.filter(h => h.quarter === quarter && h.active !== false);
   }
 
   /**
@@ -166,7 +231,7 @@ const Storage = (() => {
    */
   function getActiveMetrics(quarter) {
     const metrics = loadMetrics();
-    return metrics.filter(m => m.active_quarter === quarter);
+    return metrics.filter(m => m.quarter === quarter && m.active !== false);
   }
 
   /**
@@ -365,6 +430,11 @@ const Storage = (() => {
     saveGoal,
     getGoal,
     deleteGoal,
+    getActiveGoals,
+    getGoalsForQuarter,
+    addMilestone,
+    updateMilestone,
+    deleteMilestone,
     loadHabits,
     saveHabit,
     getHabit,
