@@ -352,6 +352,350 @@ const App = (() => {
   }
 
   /**
+   * Setup habit form event listeners
+   */
+  function setupHabitFormListeners() {
+    const form = document.getElementById('habit-form');
+    const btnNewHabit = document.getElementById('btn-new-habit');
+    const btnCancel = document.getElementById('btn-cancel-habit');
+
+    if (btnNewHabit) {
+      btnNewHabit.addEventListener('click', () => showHabitForm());
+    }
+
+    if (btnCancel) {
+      btnCancel.addEventListener('click', () => hideHabitForm());
+    }
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSaveHabit();
+      });
+    }
+  }
+
+  /**
+   * Show habit form
+   */
+  function showHabitForm() {
+    const formContainer = document.getElementById('habit-form-container');
+    const form = document.getElementById('habit-form');
+    const titleElement = document.getElementById('habit-form-title');
+
+    if (formContainer) {
+      formContainer.style.display = 'block';
+      form.reset();
+      document.getElementById('habit-id').value = '';
+      titleElement.textContent = 'Create New Habit';
+    }
+  }
+
+  /**
+   * Hide habit form
+   */
+  function hideHabitForm() {
+    const formContainer = document.getElementById('habit-form-container');
+    if (formContainer) {
+      formContainer.style.display = 'none';
+      document.getElementById('habit-form').reset();
+      hideHabitFormErrors();
+    }
+  }
+
+  /**
+   * Validate habit form
+   */
+  function validateHabitForm() {
+    const form = document.getElementById('habit-form');
+    const title = form.elements['title'].value.trim();
+    const errors = [];
+
+    if (!title) {
+      errors.push('Habit title is required');
+    } else if (title.length < 3) {
+      errors.push('Habit title must be at least 3 characters');
+    } else if (title.length > 100) {
+      errors.push('Habit title must be less than 100 characters');
+    }
+
+    return errors;
+  }
+
+  /**
+   * Show habit form errors
+   */
+  function showHabitFormErrors(errors) {
+    const errorContainer = document.getElementById('habit-form-errors');
+    const errorAlert = errorContainer.querySelector('.alert');
+
+    if (errors.length > 0) {
+      errorAlert.innerHTML = errors.map(e => `<p>${e}</p>`).join('');
+      errorContainer.style.display = 'block';
+    }
+  }
+
+  /**
+   * Hide habit form errors
+   */
+  function hideHabitFormErrors() {
+    const errorContainer = document.getElementById('habit-form-errors');
+    if (errorContainer) {
+      errorContainer.style.display = 'none';
+    }
+  }
+
+  /**
+   * Handle save habit (create or update)
+   */
+  function handleSaveHabit() {
+    hideHabitFormErrors();
+    const errors = validateHabitForm();
+
+    if (errors.length > 0) {
+      showHabitFormErrors(errors);
+      return;
+    }
+
+    const form = document.getElementById('habit-form');
+    const habitId = document.getElementById('habit-id').value;
+    const title = form.elements['title'].value.trim();
+    const description = form.elements['description'].value.trim();
+    const isOneOff = form.elements['is_one_off'].checked;
+
+    let habit;
+    if (habitId) {
+      // Edit existing habit
+      habit = Storage.getHabit(habitId);
+      habit.title = title;
+      habit.description = description;
+      habit.is_one_off = isOneOff;
+      habit.updated_date = new Date().toISOString();
+    } else {
+      // Create new habit
+      habit = {
+        id: Utils.generateUUID(),
+        title: title,
+        description: description,
+        is_one_off: isOneOff,
+        quarter: state.currentQuarter,
+        created_date: new Date().toISOString(),
+        updated_date: new Date().toISOString()
+      };
+    }
+
+    Storage.saveHabit(habit);
+    UI.showNotification(habitId ? 'Habit updated successfully!' : 'Habit created successfully!', 'success');
+    hideHabitForm();
+    renderHabitsMetricsPage();
+  }
+
+  /**
+   * Edit habit
+   */
+  function editHabit(habitId) {
+    const habit = Storage.getHabit(habitId);
+    if (!habit) return;
+
+    const form = document.getElementById('habit-form');
+    const titleElement = document.getElementById('habit-form-title');
+
+    document.getElementById('habit-id').value = habit.id;
+    form.elements['title'].value = habit.title;
+    form.elements['description'].value = habit.description;
+    form.elements['is_one_off'].checked = habit.is_one_off;
+    titleElement.textContent = 'Edit Habit';
+
+    showHabitForm();
+  }
+
+  /**
+   * Delete habit
+   */
+  function deleteHabit(habitId) {
+    const habit = Storage.getHabit(habitId);
+    if (!habit) return;
+
+    if (confirm(`Are you sure you want to delete "${habit.title}"?`)) {
+      Storage.deleteHabit(habitId);
+      UI.showNotification('Habit deleted successfully!', 'success');
+      renderHabitsMetricsPage();
+    }
+  }
+
+  /**
+   * Setup metric form event listeners
+   */
+  function setupMetricFormListeners() {
+    const form = document.getElementById('metric-form');
+    const btnNewMetric = document.getElementById('btn-new-metric');
+    const btnCancel = document.getElementById('btn-cancel-metric');
+
+    if (btnNewMetric) {
+      btnNewMetric.addEventListener('click', () => showMetricForm());
+    }
+
+    if (btnCancel) {
+      btnCancel.addEventListener('click', () => hideMetricForm());
+    }
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSaveMetric();
+      });
+    }
+  }
+
+  /**
+   * Show metric form
+   */
+  function showMetricForm() {
+    const formContainer = document.getElementById('metric-form-container');
+    const form = document.getElementById('metric-form');
+    const titleElement = document.getElementById('metric-form-title');
+
+    if (formContainer) {
+      formContainer.style.display = 'block';
+      form.reset();
+      document.getElementById('metric-id').value = '';
+      titleElement.textContent = 'Create New Metric';
+    }
+  }
+
+  /**
+   * Hide metric form
+   */
+  function hideMetricForm() {
+    const formContainer = document.getElementById('metric-form-container');
+    if (formContainer) {
+      formContainer.style.display = 'none';
+      document.getElementById('metric-form').reset();
+      hideMetricFormErrors();
+    }
+  }
+
+  /**
+   * Validate metric form
+   */
+  function validateMetricForm() {
+    const form = document.getElementById('metric-form');
+    const title = form.elements['title'].value.trim();
+    const errors = [];
+
+    if (!title) {
+      errors.push('Metric title is required');
+    } else if (title.length < 3) {
+      errors.push('Metric title must be at least 3 characters');
+    } else if (title.length > 100) {
+      errors.push('Metric title must be less than 100 characters');
+    }
+
+    return errors;
+  }
+
+  /**
+   * Show metric form errors
+   */
+  function showMetricFormErrors(errors) {
+    const errorContainer = document.getElementById('metric-form-errors');
+    const errorAlert = errorContainer.querySelector('.alert');
+
+    if (errors.length > 0) {
+      errorAlert.innerHTML = errors.map(e => `<p>${e}</p>`).join('');
+      errorContainer.style.display = 'block';
+    }
+  }
+
+  /**
+   * Hide metric form errors
+   */
+  function hideMetricFormErrors() {
+    const errorContainer = document.getElementById('metric-form-errors');
+    if (errorContainer) {
+      errorContainer.style.display = 'none';
+    }
+  }
+
+  /**
+   * Handle save metric (create or update)
+   */
+  function handleSaveMetric() {
+    hideMetricFormErrors();
+    const errors = validateMetricForm();
+
+    if (errors.length > 0) {
+      showMetricFormErrors(errors);
+      return;
+    }
+
+    const form = document.getElementById('metric-form');
+    const metricId = document.getElementById('metric-id').value;
+    const title = form.elements['title'].value.trim();
+    const description = form.elements['description'].value.trim();
+    const isOneOff = form.elements['is_one_off'].checked;
+
+    let metric;
+    if (metricId) {
+      // Edit existing metric
+      metric = Storage.getMetric(metricId);
+      metric.title = title;
+      metric.description = description;
+      metric.is_one_off = isOneOff;
+      metric.updated_date = new Date().toISOString();
+    } else {
+      // Create new metric
+      metric = {
+        id: Utils.generateUUID(),
+        title: title,
+        description: description,
+        is_one_off: isOneOff,
+        quarter: state.currentQuarter,
+        created_date: new Date().toISOString(),
+        updated_date: new Date().toISOString()
+      };
+    }
+
+    Storage.saveMetric(metric);
+    UI.showNotification(metricId ? 'Metric updated successfully!' : 'Metric created successfully!', 'success');
+    hideMetricForm();
+    renderHabitsMetricsPage();
+  }
+
+  /**
+   * Edit metric
+   */
+  function editMetric(metricId) {
+    const metric = Storage.getMetric(metricId);
+    if (!metric) return;
+
+    const form = document.getElementById('metric-form');
+    const titleElement = document.getElementById('metric-form-title');
+
+    document.getElementById('metric-id').value = metric.id;
+    form.elements['title'].value = metric.title;
+    form.elements['description'].value = metric.description;
+    form.elements['is_one_off'].checked = metric.is_one_off;
+    titleElement.textContent = 'Edit Metric';
+
+    showMetricForm();
+  }
+
+  /**
+   * Delete metric
+   */
+  function deleteMetric(metricId) {
+    const metric = Storage.getMetric(metricId);
+    if (!metric) return;
+
+    if (confirm(`Are you sure you want to delete "${metric.title}"?`)) {
+      Storage.deleteMetric(metricId);
+      UI.showNotification('Metric deleted successfully!', 'success');
+      renderHabitsMetricsPage();
+    }
+  }
+
+  /**
    * Load habits & metrics page
    */
   function loadHabitsMetricsPage() {
@@ -373,11 +717,16 @@ const App = (() => {
       if (habits.length > 0) {
         habitsList.innerHTML = habits.map(habit => `
           <div class="card" style="margin-bottom: var(--spacing-md);">
-            <h4>${habit.title}</h4>
-            <p>${habit.description}</p>
-            <div class="button-group">
-              <button class="button button-secondary button-sm">Edit</button>
-              <button class="button button-danger button-sm">Delete</button>
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <h4 style="margin: 0 0 var(--spacing-xs) 0;">${habit.title}</h4>
+                <p style="margin: 0 0 var(--spacing-xs) 0; color: var(--color-gray-500); font-size: var(--font-size-sm);">${habit.description}</p>
+                ${habit.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500);">One-off</span>' : ''}
+              </div>
+            </div>
+            <div class="button-group" style="margin-top: var(--spacing-md);">
+              <button class="button button-secondary button-sm" onclick="App.editHabit('${habit.id}')">Edit</button>
+              <button class="button button-danger button-sm" onclick="App.deleteHabit('${habit.id}')">Delete</button>
             </div>
           </div>
         `).join('');
@@ -392,11 +741,16 @@ const App = (() => {
       if (metrics.length > 0) {
         metricsList.innerHTML = metrics.map(metric => `
           <div class="card" style="margin-bottom: var(--spacing-md);">
-            <h4>${metric.title}</h4>
-            <p>${metric.description}</p>
-            <div class="button-group">
-              <button class="button button-secondary button-sm">Edit</button>
-              <button class="button button-danger button-sm">Delete</button>
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <h4 style="margin: 0 0 var(--spacing-xs) 0;">${metric.title}</h4>
+                <p style="margin: 0 0 var(--spacing-xs) 0; color: var(--color-gray-500); font-size: var(--font-size-sm);">${metric.description}</p>
+                ${metric.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500);">One-off</span>' : ''}
+              </div>
+            </div>
+            <div class="button-group" style="margin-top: var(--spacing-md);">
+              <button class="button button-secondary button-sm" onclick="App.editMetric('${metric.id}')">Edit</button>
+              <button class="button button-danger button-sm" onclick="App.deleteMetric('${metric.id}')">Delete</button>
             </div>
           </div>
         `).join('');
@@ -404,6 +758,10 @@ const App = (() => {
         metricsList.innerHTML = '<p style="color: var(--color-gray-500);">No metrics for this quarter.</p>';
       }
     }
+
+    // Wire up form event listeners
+    setupHabitFormListeners();
+    setupMetricFormListeners();
   }
 
   /**
@@ -509,7 +867,11 @@ const App = (() => {
     loadReviewsPage,
     loadSettingsPage,
     editGoal,
-    deleteGoal
+    deleteGoal,
+    editHabit,
+    deleteHabit,
+    editMetric,
+    deleteMetric
   };
 })();
 
