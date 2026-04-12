@@ -2872,7 +2872,7 @@ const App = (() => {
     const activeMetrics = includeMetrics ? Storage.getActiveMetrics(currentQuarter) : [];
 
     // Create PDF using jsPDF
-    const jsPDFLibrary = window.jsPDF;
+    const jsPDFLibrary = window.jspdf?.jsPDF;
     if (!jsPDFLibrary) {
       alert('PDF library failed to load. Please refresh the page and try again.');
       return;
