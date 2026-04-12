@@ -543,31 +543,66 @@
   .container {
     padding-left: var(--spacing-sm);
     padding-right: var(--spacing-sm);
+    max-width: 100%;
   }
 
   /* Further reduce gap on very small screens */
+  .gap-sm,
   .gap-md,
   .gap-lg {
-    gap: var(--spacing-sm);
+    gap: var(--spacing-xs);
   }
 
   /* Further reduce padding on very small screens */
+  .m-md,
+  .m-lg,
+  .mx-md,
+  .mx-lg,
+  .my-md,
+  .my-lg,
+  .ml-md,
+  .ml-lg,
+  .mr-md,
+  .mr-lg,
+  .mt-md,
+  .mt-lg,
+  .mb-md,
+  .mb-lg {
+    margin: var(--spacing-xs) !important;
+  }
+
+  .p-sm,
   .p-md,
   .p-lg,
+  .px-sm,
   .px-md,
   .px-lg,
+  .py-sm,
   .py-md,
-  .py-lg {
-    padding: var(--spacing-sm) !important;
+  .py-lg,
+  .pl-sm,
+  .pl-md,
+  .pl-lg,
+  .pr-sm,
+  .pr-md,
+  .pr-lg,
+  .pt-sm,
+  .pt-md,
+  .pt-lg,
+  .pb-sm,
+  .pb-md,
+  .pb-lg {
+    padding: var(--spacing-xs) !important;
   }
 
-  /* Reduce font sizes on very small screens */
-  h1 {
-    font-size: var(--font-size-xl);
+  /* Stack columns tighter on very small screens */
+  .flex-wrap {
+    gap: var(--spacing-xs);
   }
 
-  h2 {
-    font-size: var(--font-size-lg);
+  /* Ensure text is readable */
+  body {
+    font-size: var(--font-size-base);
   }
 }
 
