@@ -1,4 +1,17 @@
 <div data-page="dashboard" class="container py-lg mt-lg">
+  <!-- Missing Data Warning (hidden by default) -->
+  <div id="missing-data-warning" style="display: none; margin-bottom: var(--spacing-lg);">
+    <div style="background-color: var(--color-yellow-50); border-left: 4px solid var(--color-yellow-500); padding: var(--spacing-md); border-radius: 4px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <p style="margin: 0 0 var(--spacing-xs) 0; font-weight: 600; color: var(--color-yellow-900);">⚠️ Your week's data is incomplete</p>
+          <p style="margin: 0; color: var(--color-yellow-800); font-size: var(--font-size-sm);">Fill in missing days to track your progress accurately</p>
+        </div>
+        <button class="button button-warning button-sm" onclick="Router.navigate('data-entry')">Enter Data</button>
+      </div>
+    </div>
+  </div>
+
   <h1>Dashboard</h1>
   <p class="text-muted">Overview of your current goals, habits, and metrics</p>
 
@@ -71,6 +84,29 @@
       </div>
       <div class="card-body" id="dashboard-goals-list">
         <p class="text-muted">Loading goals...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Habits and Metrics Section -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-lg mt-xl">
+    <!-- Current Habits -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Habits This Quarter</h3>
+      </div>
+      <div class="card-body" id="dashboard-habits-list">
+        <p class="text-muted">Loading habits...</p>
+      </div>
+    </div>
+
+    <!-- Current Metrics -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Metrics This Quarter</h3>
+      </div>
+      <div class="card-body" id="dashboard-metrics-list">
+        <p class="text-muted">Loading metrics...</p>
       </div>
     </div>
   </div>
