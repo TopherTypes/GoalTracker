@@ -1,0 +1,161 @@
+<div data-page="analytics" class="container py-lg mt-lg">
+  <h1>Analytics Dashboard</h1>
+  <p class="text-muted">Review your quarterly performance and progress</p>
+
+  <!-- Quarter Selector -->
+  <div class="card mb-xl">
+    <div class="card-body" style="padding: var(--spacing-md);">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label">Select Quarter:</label>
+        <select class="form-select" id="quarter-selector">
+          <!-- Options populated by JavaScript -->
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-lg mb-xl">
+    <!-- Entry Completion Rate -->
+    <div class="card">
+      <div class="card-body">
+        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: var(--spacing-sm);">Entry Completion</p>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--color-primary);" id="completion-rate">
+          0%
+        </div>
+        <p class="text-muted" style="font-size: 0.85rem; margin-top: var(--spacing-sm);">
+          <span id="completion-days">0</span> of 90 days tracked
+        </p>
+      </div>
+    </div>
+
+    <!-- Habit Completion Rate -->
+    <div class="card">
+      <div class="card-body">
+        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: var(--spacing-sm);">Habit Completion</p>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--color-success);" id="habit-completion">
+          0%
+        </div>
+        <p class="text-muted" style="font-size: 0.85rem; margin-top: var(--spacing-sm);">
+          Average across all habits
+        </p>
+      </div>
+    </div>
+
+    <!-- Metrics Tracked -->
+    <div class="card">
+      <div class="card-body">
+        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: var(--spacing-sm);">Metrics Tracked</p>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--color-info);" id="metrics-count">
+          0
+        </div>
+        <p class="text-muted" style="font-size: 0.85rem; margin-top: var(--spacing-sm);">
+          Active metrics this quarter
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Habits Performance Section -->
+  <div class="card mb-xl">
+    <div class="card-header">
+      <h3 class="card-title">📊 Habits Performance</h3>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--color-border);">
+              <th style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Habit</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Completion</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Streak</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Trend</th>
+            </tr>
+          </thead>
+          <tbody id="habits-table-body">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+        <p class="text-muted" id="no-habits-message" style="text-align: center; margin-top: var(--spacing-lg);">
+          No habits tracked this quarter
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metrics Trends Section -->
+  <div class="card mb-xl">
+    <div class="card-header">
+      <h3 class="card-title">📈 Metrics Trends</h3>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--color-border);">
+              <th style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Metric</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Average</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Min - Max</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Trend</th>
+            </tr>
+          </thead>
+          <tbody id="metrics-table-body">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+        <p class="text-muted" id="no-metrics-message" style="text-align: center; margin-top: var(--spacing-lg);">
+          No metrics tracked this quarter
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals Progress Section -->
+  <div class="card mb-xl">
+    <div class="card-header">
+      <h3 class="card-title">🎯 Goals Progress</h3>
+    </div>
+    <div class="card-body">
+      <div id="goals-progress-container">
+        <!-- Populated by JavaScript -->
+      </div>
+      <p class="text-muted" id="no-goals-message" style="text-align: center; margin-top: var(--spacing-lg);">
+        No goals for this quarter
+      </p>
+    </div>
+  </div>
+
+  <!-- Quarter Comparison Section -->
+  <div class="card mb-xl" id="comparison-section" style="display: none;">
+    <div class="card-header">
+      <h3 class="card-title">📊 Quarter-over-Quarter Comparison</h3>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--color-border);">
+              <th style="text-align: left; padding: var(--spacing-sm); font-weight: 600;">Metric</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Previous</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Current</th>
+              <th style="text-align: center; padding: var(--spacing-sm); font-weight: 600;">Change</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-table-body">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Analytics -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-lg mb-xl">
+    <button class="button button-primary button-block" id="export-analytics-btn">
+      📊 Export Analytics
+    </button>
+    <button class="button button-secondary button-block" id="export-comparison-btn" style="display: none;">
+      📈 Export Comparison
+    </button>
+  </div>
+</div>

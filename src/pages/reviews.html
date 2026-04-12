@@ -26,6 +26,13 @@
       <div class="card-body">
         <p>Export your data for review with Claude or as a backup.</p>
 
+        <!-- Data Validation Warnings -->
+        <div id="export-validation-section" style="display: none; margin-bottom: var(--spacing-lg);">
+          <div id="validation-warnings-container">
+            <!-- Warnings populated by JavaScript -->
+          </div>
+        </div>
+
         <div class="form-group mt-lg">
           <label class="form-label">Select Export Type:</label>
           <select class="form-select" id="export-type">

@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-04-12
+
+### Added
+- **Phase 2.1: Monthly Export** ✅ Complete
+  - Monthly export functionality generating JSON with 30-day data
+  - Habit completion statistics (daily/weekly/monthly averages + per-habit)
+  - Metric trends with average, min, max, and trend direction
+  - Integration with Claude AI workflow for reviews
+
+- **Phase 2.3: Review Summary Import** ✅ Complete
+  - Review import form for pasting Claude analysis
+  - Optional update notes field for tracking changes
+  - Save reviews with timestamp and type (monthly/quarterly)
+  - Review history display in chronological order
+  - Delete individual reviews functionality
+
+- **Phase 2.2: Quarterly Export & Enhanced Analytics** ✅ Complete
+  - Quarterly export functionality with complete data dumps
+  - Comprehensive statistics calculation functions:
+    - `calculateQuarterlyStats()` for complete quarterly aggregation
+    - `calculateGoalProgress()` for milestone tracking
+    - `detectMetricTrend()` with confidence scoring
+    - `calculateStreaks()` for habit streak tracking
+    - `compareQuarters()` for quarter-over-quarter analysis
+  - New Analytics Dashboard page with:
+    - Quarter selector for time navigation
+    - Summary cards for completion rate, habit completion, metrics count
+    - Habits performance table with completion %, streaks, and trends
+    - Metrics trends table with average, min/max, and trend indicators
+    - Goals progress cards with milestone completion tracking
+    - Quarter-over-quarter comparison section
+    - Analytics export controls
+  - Enhanced validation warnings:
+    - Pre-export validation checks for completeness
+    - Color-coded warning levels (error, warning, info)
+    - Data validation status display in settings
+    - Actionable suggestions for missing data
+  - Data management features:
+    - Backup all data to JSON file with timestamp
+    - Restore from backup with merge/replace options
+    - Clear all data with double confirmation
+    - Data validation status showing goals, trackers, entries, reviews
+
+### Changed
+- Updated export UI on Reviews page with validation section
+- Enhanced Settings page with backup/restore modal
+- Improved app.js with new analytics and data management handlers
+- Updated navigation to include Analytics page
+- Updated index.html with analytics route and page container
+
 ## [0.2.0] - 2026-04-12
 
 ### Added

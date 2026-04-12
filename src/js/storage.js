@@ -425,6 +425,111 @@ const Storage = (() => {
     }
   }
 
+  /**
+   * Get archived goals for a specific quarter
+   */
+  function getArchivedGoalsForQuarter(quarter) {
+    const goals = loadGoals();
+    return goals.filter(g => g.quarter === quarter && g.status === 'archived');
+  }
+
+  /**
+   * Get goals for a quarter with multiple status filters
+   */
+  function getGoalsForQuarterWithStatus(quarter, statuses) {
+    const goals = loadGoals();
+    return goals.filter(g => g.quarter === quarter && statuses.includes(g.status));
+  }
+
+  /**
+   * Get all habits for a quarter
+   */
+  function getHabitsForQuarter(quarter, includeInactive = false) {
+    const habits = loadHabits();
+    if (includeInactive) {
+      return habits.filter(h => h.quarter === quarter);
+    }
+    return habits.filter(h => h.quarter === quarter && h.active !== false);
+  }
+
+  /**
+   * Get all metrics for a quarter
+   */
+  function getMetricsForQuarter(quarter, includeInactive = false) {
+    const metrics = loadMetrics();
+    if (includeInactive) {
+      return metrics.filter(m => m.quarter === quarter);
+    }
+    return metrics.filter(m => m.quarter === quarter && m.active !== false);
+  }
+
+  /**
+   * Get all daily entries for a specific quarter
+   */
+  function getEntriesForQuarter(quarter) {
+    const entries = loadDailyEntries();
+    const quarterStart = Utils.getQuarterStart(quarter);
+    const quarterEnd = Utils.getQuarterEnd(quarter);
+
+    return entries.filter(e => {
+      const entryDate = new Date(e.date);
+      return entryDate >= quarterStart && entryDate <= quarterEnd;
+    });
+  }
+
+  /**
+   * Export quarterly data with statistics
+   */
+  function exportQuarterlyData(quarter, options = {}) {
+    const {
+      includeArchivedGoals = true,
+      includeInactiveItems = false
+    } = options;
+
+    // Get quarter boundaries
+    const quarterStart = Utils.getQuarterStart(quarter);
+    const quarterEnd = Utils.getQuarterEnd(quarter);
+    const period = {
+      start_date: Utils.formatDateISO(quarterStart),
+      end_date: Utils.formatDateISO(quarterEnd)
+    };
+
+    // Load all necessary data
+    const activeGoals = getGoalsForQuarterWithStatus(quarter, ['active', 'embedding', 'paused']);
+    const archivedGoals = includeArchivedGoals ? getArchivedGoalsForQuarter(quarter) : [];
+    const allGoals = [...activeGoals, ...archivedGoals];
+
+    const habits = getHabitsForQuarter(quarter, includeInactiveItems);
+    const metrics = getMetricsForQuarter(quarter, includeInactiveItems);
+    const dailyEntries = getEntriesForQuarter(quarter);
+
+    // Calculate statistics
+    const habitStats = Utils.calculateHabitCompletionRates(dailyEntries, habits, period);
+    const metricStats = Utils.calculateMetricTrends(dailyEntries, metrics, period);
+
+    // Build export JSON
+    const exportData = {
+      export_type: 'quarterly',
+      export_date: new Date().toISOString(),
+      quarter: quarter,
+      period: period,
+      goals: {
+        active_and_in_progress: activeGoals,
+        archived: archivedGoals
+      },
+      habits: habits,
+      metrics: metrics,
+      daily_entries: dailyEntries,
+      stats: {
+        completion_rate: Math.round((dailyEntries.length / 90) * 100),
+        habit_completion_rates: habitStats,
+        metric_trends: metricStats
+      }
+    };
+
+    return exportData;
+  }
+
   return {
     loadGoals,
     saveGoal,
@@ -459,7 +564,13 @@ const Storage = (() => {
     importData,
     clearAll,
     getStorageUsage,
-    isAvailable
+    isAvailable,
+    getArchivedGoalsForQuarter,
+    getGoalsForQuarterWithStatus,
+    getHabitsForQuarter,
+    getMetricsForQuarter,
+    getEntriesForQuarter,
+    exportQuarterlyData
   };
 })();
 
