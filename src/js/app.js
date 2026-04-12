@@ -1058,6 +1058,58 @@ const App = (() => {
   function loadPdfGeneratorPage() {
     console.log('Loading PDF generator page...');
     UI.showPage('pdf-generator');
+    renderPdfGeneratorPage();
+  }
+
+  /**
+   * Render PDF generator page
+   */
+  function renderPdfGeneratorPage() {
+    const currentQuarter = Utils.getCurrentQuarter();
+    const activeHabits = Storage.getActiveHabits(currentQuarter);
+    const activeMetrics = Storage.getActiveMetrics(currentQuarter);
+
+    // Update preview of active trackers
+    const previewContainer = document.getElementById('active-trackers-preview');
+    if (previewContainer) {
+      let previewHTML = '';
+
+      if (activeHabits.length === 0 && activeMetrics.length === 0) {
+        previewHTML = '<p class="text-muted">No active habits or metrics configured for this quarter.</p>';
+      } else {
+        if (activeHabits.length > 0) {
+          previewHTML += '<h4 style="margin-bottom: var(--spacing-sm);">Habits</h4>';
+          previewHTML += '<ul style="margin-bottom: var(--spacing-md); margin-left: var(--spacing-md);">';
+          activeHabits.forEach(habit => {
+            previewHTML += `<li>${habit.name}</li>`;
+          });
+          previewHTML += '</ul>';
+        }
+
+        if (activeMetrics.length > 0) {
+          previewHTML += '<h4 style="margin-bottom: var(--spacing-sm);">Metrics</h4>';
+          previewHTML += '<ul style="margin-left: var(--spacing-md);">';
+          activeMetrics.forEach(metric => {
+            const scale = metric.scale || 10;
+            previewHTML += `<li>${metric.name} (0-${scale} scale)</li>`;
+          });
+          previewHTML += '</ul>';
+        }
+      }
+
+      previewContainer.innerHTML = previewHTML;
+    }
+
+    // Wire form submission
+    const form = document.getElementById('pdf-generator-form');
+    if (form) {
+      // Remove any existing listeners by cloning the element
+      const newForm = form.cloneNode(true);
+      form.parentNode.replaceChild(newForm, form);
+
+      // Add the submit listener to the new form
+      document.getElementById('pdf-generator-form').addEventListener('submit', handleGeneratePDF);
+    }
   }
 
   /**
@@ -1561,6 +1613,194 @@ const App = (() => {
   }
 
   /**
+   * Handle PDF generation from form submission
+   */
+  function handleGeneratePDF(event) {
+    if (event) event.preventDefault();
+
+    // Get form inputs
+    const form = document.getElementById('pdf-generator-form');
+    const weekStartInput = document.getElementById('week-start-date').value;
+    const includeHabits = document.querySelector('input[name="include_habits"]').checked;
+    const includeMetrics = document.querySelector('input[name="include_metrics"]').checked;
+    const includeNotes = document.querySelector('input[name="include_notes"]').checked;
+
+    // Determine week range
+    let weekStart, weekEnd;
+    if (weekStartInput) {
+      weekStart = new Date(weekStartInput);
+    } else {
+      // Current week (Monday to Sunday)
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1); // Adjust when day is Sunday
+      weekStart = new Date(today.setDate(diff));
+    }
+    weekStart.setHours(0, 0, 0, 0);
+    weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    weekEnd.setHours(23, 59, 59, 999);
+
+    // Get current quarter
+    const currentQuarter = Utils.getCurrentQuarter();
+
+    // Load active trackers
+    const activeHabits = includeHabits ? Storage.getActiveHabits(currentQuarter) : [];
+    const activeMetrics = includeMetrics ? Storage.getActiveMetrics(currentQuarter) : [];
+
+    // Create PDF using jsPDF
+    const { jsPDF } = window;
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    // Set up colors for e-ink friendly output
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 10;
+    const contentWidth = pageWidth - (margin * 2);
+    let yPosition = margin;
+
+    // Title
+    doc.setFontSize(14);
+    doc.setFont(undefined, 'bold');
+    const weekStartStr = Utils.formatDateReadable(weekStart.toISOString().split('T')[0]);
+    doc.text(`Weekly Tracker - Week of ${weekStartStr}`, margin, yPosition);
+    yPosition += 10;
+
+    // Active trackers preview
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+
+    if (activeHabits.length === 0 && activeMetrics.length === 0) {
+      doc.text('No active habits or metrics configured for this quarter.', margin, yPosition);
+      yPosition += 8;
+    } else {
+      doc.setFont(undefined, 'bold');
+      doc.text('Active Trackers:', margin, yPosition);
+      yPosition += 6;
+      doc.setFont(undefined, 'normal');
+
+      if (activeHabits.length > 0) {
+        doc.text('Habits:', margin + 2, yPosition);
+        yPosition += 4;
+        activeHabits.forEach(habit => {
+          doc.text(`• ${habit.name}`, margin + 4, yPosition);
+          yPosition += 3.5;
+        });
+        yPosition += 1;
+      }
+
+      if (activeMetrics.length > 0) {
+        doc.text('Metrics:', margin + 2, yPosition);
+        yPosition += 4;
+        activeMetrics.forEach(metric => {
+          doc.text(`• ${metric.name} (0-${metric.scale || 10})`, margin + 4, yPosition);
+          yPosition += 3.5;
+        });
+        yPosition += 1;
+      }
+    }
+
+    // Add separator
+    doc.setDrawColor(150);
+    doc.line(margin, yPosition, pageWidth - margin, yPosition);
+    yPosition += 4;
+
+    // Grid layout - 7 days of week
+    doc.setFont(undefined, 'bold');
+    doc.setFontSize(9);
+
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const cellWidth = contentWidth / 7;
+
+    // Day headers
+    doc.setFillColor(240, 240, 240);
+    days.forEach((day, index) => {
+      const x = margin + (index * cellWidth);
+      doc.rect(x, yPosition, cellWidth, 5, 'F');
+      doc.text(day, x + (cellWidth / 2), yPosition + 3.5, { align: 'center' });
+    });
+    yPosition += 8;
+
+    // Habits rows
+    if (activeHabits.length > 0) {
+      doc.setFont(undefined, 'bold');
+      doc.text('Habits', margin, yPosition);
+      yPosition += 4;
+
+      activeHabits.forEach(habit => {
+        doc.setFont(undefined, 'normal');
+        doc.setFontSize(8);
+        doc.text(habit.name.substring(0, 10), margin, yPosition);
+
+        // Checkboxes for each day (7 columns)
+        days.forEach((day, index) => {
+          const x = margin + (index * cellWidth) + (cellWidth / 2) - 1;
+          doc.rect(x, yPosition - 2, 2, 2); // Small checkbox
+        });
+        yPosition += 4;
+      });
+
+      yPosition += 2;
+    }
+
+    // Metrics rows
+    if (activeMetrics.length > 0) {
+      doc.setFont(undefined, 'bold');
+      doc.setFontSize(9);
+      doc.text('Metrics (0-10 scale)', margin, yPosition);
+      yPosition += 4;
+
+      activeMetrics.forEach(metric => {
+        doc.setFont(undefined, 'normal');
+        doc.setFontSize(8);
+        const scale = metric.scale || 10;
+        doc.text(`${metric.name.substring(0, 8)}(${scale})`, margin, yPosition);
+
+        // Value cells for each day
+        days.forEach((day, index) => {
+          const x = margin + (index * cellWidth) + 1;
+          doc.rect(x, yPosition - 2.5, cellWidth - 2, 3);
+          doc.text('___', x + (cellWidth / 2), yPosition, { align: 'center' });
+        });
+        yPosition += 4;
+      });
+
+      yPosition += 2;
+    }
+
+    // Notes section
+    if (includeNotes) {
+      doc.setFont(undefined, 'bold');
+      doc.setFontSize(9);
+      doc.text('Daily Notes', margin, yPosition);
+      yPosition += 2;
+
+      doc.setFont(undefined, 'normal');
+      doc.setFontSize(8);
+      days.forEach((day, index) => {
+        const dayDate = new Date(weekStart);
+        dayDate.setDate(dayDate.getDate() + index);
+        const dateStr = dayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        doc.text(`${day} ${dateStr}:`, margin, yPosition);
+        yPosition += 3;
+        doc.line(margin + 25, yPosition, pageWidth - margin, yPosition);
+        yPosition += 4;
+      });
+    }
+
+    // Download PDF
+    const dateStr = weekStart.toISOString().split('T')[0];
+    const filename = `Weekly_Tracker_${dateStr}.pdf`;
+    doc.save(filename);
+
+    UI.showNotification(`PDF generated and downloaded: ${filename}`, 'success');
+  }
+
+  /**
    * Get app state
    */
   function getState() {
@@ -1596,7 +1836,8 @@ const App = (() => {
     deleteHabit,
     editMetric,
     deleteMetric,
-    loadWeekForEdit
+    loadWeekForEdit,
+    handleGeneratePDF
   };
 })();
 
