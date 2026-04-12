@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-04-12
+
+### Added
+- **Phase 1.3: Habit & Metric Configuration**
+  - Complete CRUD operations for habits and metrics
+  - Form validation with error messages
+  - Create, edit, and delete habits with one-off flag support
+  - Create, edit, and delete metrics with one-off flag support
+  - Form submission with success/error notifications
+  - Dynamic list rendering with inline edit/delete buttons
+  - One-off tracking indicator in lists
+  - Full integration with localStorage persistence
+
 ## [0.1.0] - 2026-04-11
 
 ### Added

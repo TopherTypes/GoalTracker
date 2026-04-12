@@ -45,12 +45,12 @@ The roadmap is organized in 4 phases, each delivering complete, usable functiona
 - [ ] Goal status workflow (active → embedding → archived)
 
 #### 1.3 Habit & Metric Configuration
-- [ ] Habit creation form
-- [ ] Metric creation form
-- [ ] List active habits and metrics for current quarter
-- [ ] Edit habit/metric details
-- [ ] Archive habits/metrics
-- [ ] Simple validation (required fields, etc.)
+- [x] Habit creation form
+- [x] Metric creation form
+- [x] List active habits and metrics for current quarter
+- [x] Edit habit/metric details
+- [x] Archive habits/metrics
+- [x] Simple validation (required fields, etc.)
 
 #### 1.4 Dashboard
 - [ ] Display current active goals with progress indicators
