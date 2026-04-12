@@ -1,10 +1,10 @@
 <div data-page="habits-metrics" class="container py-lg mt-lg">
-  <h1>Habit & Metric Configuration</h1>
+  <h2>Habit & Metric Configuration</h2>
   <p class="text-muted">Define what you want to track this quarter</p>
 
   <!-- Habits vs Metrics Guidance -->
   <div class="alert alert-primary mb-xl" style="border-left: 4px solid var(--color-primary); display: flex; gap: var(--spacing-md); align-items: flex-start;">
-    <span style="font-size: 1.25rem;">💡</span>
+    <span style="font-size: 1.25rem;" aria-hidden="true">💡</span>
     <div>
       <strong>Habits vs Metrics - What's the difference?</strong>
       <ul style="margin: var(--spacing-sm) 0 0 var(--spacing-md); padding-left: var(--spacing-lg);">
@@ -38,18 +38,18 @@
             <input type="hidden" name="id" id="habit-id">
 
             <div class="form-group">
-              <label class="form-label form-label-required">Habit Title</label>
-              <input type="text" class="form-input" name="title" required placeholder="e.g., Morning Exercise">
+              <label class="form-label form-label-required" for="habit-title">Habit Title</label>
+              <input type="text" class="form-input" id="habit-title" name="title" required placeholder="e.g., Morning Exercise">
             </div>
 
             <div class="form-group">
-              <label class="form-label">Description</label>
-              <textarea class="form-textarea" name="description" placeholder="What does success look like?"></textarea>
+              <label class="form-label" for="habit-description">Description</label>
+              <textarea class="form-textarea" id="habit-description" name="description" placeholder="What does success look like?"></textarea>
             </div>
 
             <div class="form-group">
               <label class="form-checkbox">
-                <input type="checkbox" name="is_one_off">
+                <input type="checkbox" id="habit-is-one-off" name="is_one_off">
                 <span>One-off tracking (temporary)</span>
               </label>
             </div>
@@ -89,18 +89,18 @@
             <input type="hidden" name="id" id="metric-id">
 
             <div class="form-group">
-              <label class="form-label form-label-required">Metric Title</label>
-              <input type="text" class="form-input" name="title" required placeholder="e.g., Energy Level">
+              <label class="form-label form-label-required" for="metric-title">Metric Title</label>
+              <input type="text" class="form-input" id="metric-title" name="title" required placeholder="e.g., Energy Level">
             </div>
 
             <div class="form-group">
-              <label class="form-label">Description</label>
-              <textarea class="form-textarea" name="description" placeholder="How will you rate this on 0-10?"></textarea>
+              <label class="form-label" for="metric-description">Description</label>
+              <textarea class="form-textarea" id="metric-description" name="description" placeholder="How will you rate this on 0-10?"></textarea>
             </div>
 
             <div class="form-group">
               <label class="form-checkbox">
-                <input type="checkbox" name="is_one_off">
+                <input type="checkbox" id="metric-is-one-off" name="is_one_off">
                 <span>One-off tracking (temporary)</span>
               </label>
             </div>

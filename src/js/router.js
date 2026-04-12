@@ -62,19 +62,21 @@ const Router = (() => {
   }
 
   /**
-   * Update the active nav link styling
+   * Update the active nav link styling and aria-current attribute
    */
   function updateActiveNavLink(routeName) {
-    // Remove active class from all nav links
+    // Remove active class and aria-current from all nav links
     const navLinks = document.querySelectorAll('nav a');
     navLinks.forEach(link => {
       link.classList.remove('active');
+      link.removeAttribute('aria-current');
     });
 
-    // Add active class to current route link
+    // Add active class and aria-current to current route link
     const currentLink = document.querySelector(`nav a[data-route="${routeName}"]`);
     if (currentLink) {
       currentLink.classList.add('active');
+      currentLink.setAttribute('aria-current', 'page');
     }
   }
 

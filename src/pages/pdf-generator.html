@@ -1,10 +1,10 @@
 <div data-page="pdf-generator" class="container py-lg mt-lg">
-  <h1>Weekly PDF Generator</h1>
+  <h2>Weekly PDF Generator</h2>
   <p class="text-muted">Generate a printable tracker for your e-ink device</p>
 
   <!-- PDF Generation Tips -->
   <div class="alert alert-primary mb-xl" style="border-left: 4px solid var(--color-primary); display: flex; gap: var(--spacing-md); align-items: flex-start;">
-    <span style="font-size: 1.25rem;">💡</span>
+    <span style="font-size: 1.25rem;" aria-hidden="true">💡</span>
     <div>
       <strong>Using the Hybrid Workflow:</strong>
       <p style="margin: var(--spacing-sm) 0 0 0;">This feature creates a printable PDF for physical tracking on e-ink devices. It lets you:</p>
@@ -24,26 +24,26 @@
       <div class="card-body">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
           <div class="form-group">
-            <label class="form-label">Week Starting Date</label>
+            <label class="form-label" for="week-start-date">Week Starting Date</label>
             <input type="date" class="form-input" id="week-start-date" name="week_start">
             <p class="form-help-text">Leave blank to use current week</p>
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Include in PDF:</label>
+          <fieldset class="form-group">
+            <legend class="form-label">Include in PDF:</legend>
             <label class="form-checkbox">
-              <input type="checkbox" name="include_habits" checked>
+              <input type="checkbox" id="include-habits" name="include_habits" checked>
               <span>Habits</span>
             </label>
             <label class="form-checkbox">
-              <input type="checkbox" name="include_metrics" checked>
+              <input type="checkbox" id="include-metrics" name="include_metrics" checked>
               <span>Metrics</span>
             </label>
             <label class="form-checkbox">
-              <input type="checkbox" name="include_notes" checked>
+              <input type="checkbox" id="include-notes" name="include_notes" checked>
               <span>Notes section</span>
             </label>
-          </div>
+          </fieldset>
         </div>
 
         <div class="alert alert-info">
