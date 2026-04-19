@@ -1106,6 +1106,7 @@ const App = (() => {
     const btnNewMetric = document.getElementById('btn-new-metric');
     const btnCancel = document.getElementById('btn-cancel-metric');
     const modalClose = formContainer ? formContainer.querySelector('.modal-close') : null;
+    const scaleSelect = document.getElementById('metric-scale');
 
     if (btnNewMetric) {
       btnNewMetric.addEventListener('click', () => createNewMetric());
@@ -1123,6 +1124,18 @@ const App = (() => {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         handleSaveMetric();
+      });
+    }
+
+    if (scaleSelect) {
+      scaleSelect.addEventListener('change', (e) => {
+        const customScaleGroup = document.getElementById('metric-custom-scale-group');
+        if (e.target.value === 'other') {
+          customScaleGroup.style.display = 'block';
+          document.getElementById('metric-custom-scale-value').focus();
+        } else {
+          customScaleGroup.style.display = 'none';
+        }
       });
     }
   }
@@ -1170,6 +1183,8 @@ const App = (() => {
   function validateMetricForm() {
     const form = document.getElementById('metric-form');
     const title = form.elements['title'].value.trim();
+    const scale = form.elements['scale'].value;
+    const customScaleValue = form.elements['custom_scale_value'].value;
     const errors = [];
 
     if (!title) {
@@ -1178,6 +1193,19 @@ const App = (() => {
       errors.push('Metric title must be at least 3 characters');
     } else if (title.length > 100) {
       errors.push('Metric title must be less than 100 characters');
+    }
+
+    if (!scale) {
+      errors.push('Scale is required');
+    } else if (scale === 'other') {
+      if (!customScaleValue) {
+        errors.push('Custom scale value is required');
+      } else {
+        const customValue = parseInt(customScaleValue, 10);
+        if (isNaN(customValue) || customValue < 2 || customValue > 1000) {
+          errors.push('Custom scale must be a number between 2 and 1000');
+        }
+      }
     }
 
     return errors;
@@ -1223,6 +1251,10 @@ const App = (() => {
     const title = form.elements['title'].value.trim();
     const description = form.elements['description'].value.trim();
     const isOneOff = form.elements['is_one_off'].checked;
+    const scaleValue = form.elements['scale'].value;
+    const customScaleValue = form.elements['custom_scale_value'].value;
+
+    const scale = scaleValue === 'other' ? parseInt(customScaleValue, 10) : parseInt(scaleValue, 10);
 
     let metric;
     if (metricId) {
@@ -1231,6 +1263,7 @@ const App = (() => {
       metric.title = title;
       metric.description = description;
       metric.is_one_off = isOneOff;
+      metric.scale = scale;
       metric.updated_date = new Date().toISOString();
     } else {
       // Create new metric
@@ -1239,6 +1272,7 @@ const App = (() => {
         title: title,
         description: description,
         is_one_off: isOneOff,
+        scale: scale,
         quarter: state.currentQuarter,
         created_date: new Date().toISOString(),
         updated_date: new Date().toISOString()
@@ -1260,13 +1294,27 @@ const App = (() => {
 
     const form = document.getElementById('metric-form');
     const titleElement = document.getElementById('metric-form-title');
+    const scaleSelect = document.getElementById('metric-scale');
+    const customScaleGroup = document.getElementById('metric-custom-scale-group');
 
     document.getElementById('metric-id').value = metric.id;
     form.elements['title'].value = metric.title;
     form.elements['description'].value = metric.description;
     form.elements['is_one_off'].checked = metric.is_one_off;
-    titleElement.textContent = 'Edit Metric';
 
+    // Set scale
+    const scale = metric.scale || 10;
+    const standardScales = ['5', '10', '100'];
+    if (standardScales.includes(scale.toString())) {
+      scaleSelect.value = scale.toString();
+      customScaleGroup.style.display = 'none';
+    } else {
+      scaleSelect.value = 'other';
+      document.getElementById('metric-custom-scale-value').value = scale;
+      customScaleGroup.style.display = 'block';
+    }
+
+    titleElement.textContent = 'Edit Metric';
     showMetricForm();
   }
 
@@ -1327,13 +1375,16 @@ const App = (() => {
     const metricsList = document.querySelector('#metrics-list');
     if (metricsList) {
       if (metrics.length > 0) {
-        metricsList.innerHTML = metrics.map(metric => `
+        metricsList.innerHTML = metrics.map(metric => {
+          const scale = metric.scale || 10;
+          return `
           <div class="card" style="margin-bottom: var(--spacing-md);">
             <div style="display: flex; justify-content: space-between; align-items: start;">
               <div>
                 <h4 style="margin: 0 0 var(--spacing-xs) 0;">${metric.title}</h4>
                 <p style="margin: 0 0 var(--spacing-xs) 0; color: var(--color-gray-500); font-size: var(--font-size-sm);">${metric.description}</p>
-                ${metric.is_one_off ? '<span style="font-size: var(--font-size-sm); color: var(--color-orange-500);">One-off</span>' : ''}
+                <span style="font-size: var(--font-size-sm); color: var(--color-primary); font-weight: 500;">Scale: 0-${scale}</span>
+                ${metric.is_one_off ? '<span style="margin-left: var(--spacing-sm); font-size: var(--font-size-sm); color: var(--color-orange-500);">One-off</span>' : ''}
               </div>
             </div>
             <div class="button-group" style="margin-top: var(--spacing-md);">
@@ -1341,7 +1392,8 @@ const App = (() => {
               <button class="button button-danger button-sm" onclick="App.deleteMetric('${metric.id}')">Delete</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       } else {
         metricsList.innerHTML = '<p style="color: var(--color-gray-500);">No metrics for this quarter.</p>';
       }
@@ -1565,7 +1617,8 @@ const App = (() => {
 
     // Metrics rows
     metrics.forEach(metric => {
-      gridHTML += `<tr><td style="padding: var(--spacing-sm); border: 1px solid var(--color-gray-200); font-weight: 500;">${metric.title}${metric.is_one_off ? ' <span style="color: var(--color-orange-600);">(one-off)</span>' : ''}</td>`;
+      const scale = metric.scale || 10;
+      gridHTML += `<tr><td style="padding: var(--spacing-sm); border: 1px solid var(--color-gray-200); font-weight: 500;">${metric.title} (0-${scale})${metric.is_one_off ? ' <span style="color: var(--color-orange-600);">(one-off)</span>' : ''}</td>`;
 
       weekDates.forEach(date => {
         const dateStr = Utils.formatDateISO(date);
@@ -1573,7 +1626,7 @@ const App = (() => {
         const value = entry && entry.metrics && entry.metrics[metric.id] ? entry.metrics[metric.id] : '';
 
         gridHTML += `<td style="text-align: center; padding: var(--spacing-sm); border: 1px solid var(--color-gray-200);">
-          <input type="number" min="0" max="10" class="metric-input" data-metric-id="${metric.id}" data-date="${dateStr}" value="${value}" style="width: 50px; padding: var(--spacing-xs);">
+          <input type="number" min="0" max="${scale}" class="metric-input" data-metric-id="${metric.id}" data-date="${dateStr}" value="${value}" style="width: 50px; padding: var(--spacing-xs);">
         </td>`;
       });
 
