@@ -1789,8 +1789,11 @@ const App = (() => {
       const value = input.value;
       if (value !== '' && value !== undefined) {
         const num = parseInt(value);
-        if (isNaN(num) || num < 0 || num > 10) {
-          errors.push(`Metric values must be between 0 and 10`);
+        const metricId = input.getAttribute('data-metric-id');
+        const metric = Storage.getMetric(metricId);
+        const maxScale = metric ? metric.scale : 10;
+        if (isNaN(num) || num < 0 || num > maxScale) {
+          errors.push(`Metric values must be between 0 and ${maxScale}`);
           return;
         }
       }
